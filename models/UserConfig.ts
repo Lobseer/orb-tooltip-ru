@@ -40,10 +40,6 @@ export type UserConfig = {
   tarkovTrackerApiToken?: string;
   syncToTracker?: boolean; // push scanned / logged progress to TarkovTracker (default on)
   enableMainWindowToggle?: boolean;
-  enableDeleteLowestItem?: boolean;
-  enableDeleteLastItem?: boolean;
-  enableIncrementLastItem?: boolean;
-  enableScreenCalibration?: boolean;
   usePveMode?: boolean; // superseded by gameMode, kept for old configs
   gameMode?: GameMode;
   showPerSlotPrice?: boolean; // also show the per-slot value for items bigger than 1x1

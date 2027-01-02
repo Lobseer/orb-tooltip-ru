@@ -328,6 +328,64 @@ test("closing or minimizing hides to the tray, Exit quits, and without a tray cl
   assert.equal(quits, 2);
 });
 
+test("calibration takes F6 only while it waits, and saves nothing unless it finds a tooltip", (t) => {
+  const { EventEmitter } = require("node:events"), fs = require("node:fs"), os = require("node:os"), path = require("node:path");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tpc-")), file = path.join(dir, "scanningConfig.json");
+  const key = require.resolve("electron"), service = require.resolve("../main/services/calibration");
+  const old = require.cache[key], childProcess = require("node:child_process"), { spawn } = childProcess;
+  let keys = {}, taken = false, helper, sent = [];
+  require.cache[key] = { exports: { globalShortcut: {
+    register: (name, run) => { if (!taken) keys[name] = run; return !taken; }, unregister: (name) => { delete keys[name]; } } } };
+  childProcess.spawn = () => {
+    const stream = () => Object.assign(new EventEmitter(), { setEncoding() {} });
+    helper = Object.assign(new EventEmitter(), { stdout: stream(), stderr: stream(), written: [], killed: 0, kill() { this.killed++; } });
+    helper.stdin = { write: (text) => helper.written.push(text) };
+    return helper;
+  };
+  t.after(() => {
+    childProcess.spawn = spawn;
+    if (old) require.cache[key] = old; else delete require.cache[key];
+    delete require.cache[service];
+    fs.rmSync(dir, { recursive: true });
+  });
+  const Calibration = require(service).default;
+  const calibration = new Calibration(dir, (channel, noTooltip) => sent.push(noTooltip ? `${channel}: no tooltip` : channel));
+  const begin = () => { sent = []; calibration.start(); helper.stdout.emit("data", "HOVER OVER ITEM WITH ONE ROW\r\n"); };
+  const last = () => sent[sent.length - 1];
+
+  calibration.start();
+  assert.deepEqual(keys, {});
+  calibration.cancel();
+  begin();
+  assert.equal(last(), "screen-configure-started");
+  keys.F6();
+  assert.deepEqual([keys, helper.written], [{}, ["NEXT\n"]]);
+  // The result can arrive in pieces
+  helper.stdout.emit("data", "Searching\r\nRESULT||1");
+  helper.stdout.emit("data", "4||-12\r\n");
+  helper.emit("close", 0);
+  assert.equal(last(), "screen-configure-scan-complete");
+  assert.equal(fs.readFileSync(file, "utf8"), '{"offsetX":14,"offsetY":-12}');
+
+  begin();
+  keys.F6();
+  helper.stdout.emit("data", "RESULT||0||0\r\n");
+  assert.equal(last(), "screen-configure-failed: no tooltip");
+  assert.equal(fs.readFileSync(file, "utf8"), '{"offsetX":14,"offsetY":-12}');
+
+  begin();
+  calibration.cancel();
+  helper.emit("close", null);
+  assert.deepEqual([last(), keys, helper.killed], ["end-screen-configure", {}, 1]);
+
+  calibration.start();
+  helper.emit("error", Error("missing"));
+  assert.equal(last(), "screen-configure-failed");
+  taken = true;
+  begin();
+  assert.equal(last(), "screen-configure-failed");
+});
+
 test("settings from ORBB ToolTip carry over once and new users get defaults", (t) => {
   const fs = require("node:fs"), os = require("node:os"), path = require("node:path");
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "tpc-"));
@@ -403,7 +461,6 @@ test("UTF-8 lines survive chunking, stale cursor reads are ignored and movement 
   assert.equal(itemShortName("en", sent[0]), "PSU");
   reader.onNewData("MOUSEMOVE\n");
   assert.equal(sent[1], null);
-  assert.equal(reader.getHoveredItem(), null);
   await new Promise(resolve => setTimeout(resolve, 45));
   assert.equal(bounds.width, 0);
 });

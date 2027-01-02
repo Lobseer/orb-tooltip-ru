@@ -1,8 +1,5 @@
 export default class IpcConstants {
   static NewTooltipItem = "new-tooltip-item";
-  static DeleteItem = "delete-item";
-  static DeleteLastItem = "delete-last-item";
-  static AddToItemCount = "add-to-item-count";
   static StartScreenConfigure = "start-screen-configure";
   static ScreenConfigureStarted = "screen-configure-started";
   static ScreenConfigureScanningSingleRow =
@@ -25,10 +22,6 @@ export default class IpcConstants {
   static ValidateTarkovTrackerToken = "validate-tarkovtracker-token";
   static RefetchItems = "refetch-items";
   static ToggleMainWindow = "toggle-main-window";
-  static ToggleDeleteLowestItem = "toggle-delete-lowest-item";
-  static ToggleDeleteLastItem = "toggle-delete-last-item";
-  static ToggleIncrementLastItem = "toggle-increment-last-item";
-  static ToggleScreenCalibration = "toggle-screen-calibration";
   static TooltipConfigChanged = "tooltip-config-changed";
   static TooltipSize = "tooltip-size";
   static QuestPanelData = "quest-panel-data";
@@ -43,6 +36,7 @@ export default class IpcConstants {
   static ProfileInfo = "profile-info";
   static OpenSettings = "open-settings";
   static RequestScreenCalibration = "request-screen-calibration";
+  static CancelScreenCalibration = "cancel-screen-calibration";
   static QuestPanelScanStatusRequest = "quest-panel-scan-status-request";
   static QuestPanelToggleScan = "quest-panel-toggle-scan";
   static QuestPanelForgetTask = "quest-panel-forget-task";

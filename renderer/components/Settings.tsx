@@ -30,14 +30,6 @@ interface SettingsProps {
   onTarkovTrackerApiTokenChange: (token: string) => void;
   enableMainWindowToggle: boolean;
   onEnableMainWindowToggleChange: (enabled: boolean) => void;
-  enableDeleteLowestItem: boolean;
-  onEnableDeleteLowestItemChange: (enabled: boolean) => void;
-  enableDeleteLastItem: boolean;
-  onEnableDeleteLastItemChange: (enabled: boolean) => void;
-  enableIncrementLastItem: boolean;
-  onEnableIncrementLastItemChange: (enabled: boolean) => void;
-  enableScreenCalibration: boolean;
-  onEnableScreenCalibrationChange: (enabled: boolean) => void;
   gameMode: GameMode;
   onGameModeChange: (mode: GameMode) => void;
   showPerSlotPrice: boolean;
@@ -60,14 +52,6 @@ export default function Settings({
   onTarkovTrackerApiTokenChange,
   enableMainWindowToggle,
   onEnableMainWindowToggleChange,
-  enableDeleteLowestItem,
-  onEnableDeleteLowestItemChange,
-  enableDeleteLastItem,
-  onEnableDeleteLastItemChange,
-  enableIncrementLastItem,
-  onEnableIncrementLastItemChange,
-  enableScreenCalibration,
-  onEnableScreenCalibrationChange,
   gameMode,
   onGameModeChange,
   showPerSlotPrice,
@@ -86,14 +70,6 @@ export default function Settings({
   );
   const [localEnableMainWindowToggle, setLocalEnableMainWindowToggle] =
     useState(enableMainWindowToggle);
-  const [localEnableDeleteLowestItem, setLocalEnableDeleteLowestItem] =
-    useState(enableDeleteLowestItem);
-  const [localEnableDeleteLastItem, setLocalEnableDeleteLastItem] =
-    useState(enableDeleteLastItem);
-  const [localEnableIncrementLastItem, setLocalEnableIncrementLastItem] =
-    useState(enableIncrementLastItem);
-  const [localEnableScreenCalibration, setLocalEnableScreenCalibration] =
-    useState(enableScreenCalibration);
   const [localGameMode, setLocalGameMode] = useState<GameMode>(gameMode);
   const [localShowPerSlotPrice, setLocalShowPerSlotPrice] = useState(showPerSlotPrice);
   // The quest-panel settings are read here rather than relayed through the
@@ -149,22 +125,6 @@ export default function Settings({
   useEffect(() => {
     setLocalEnableMainWindowToggle(enableMainWindowToggle);
   }, [enableMainWindowToggle]);
-
-  useEffect(() => {
-    setLocalEnableDeleteLowestItem(enableDeleteLowestItem);
-  }, [enableDeleteLowestItem]);
-
-  useEffect(() => {
-    setLocalEnableDeleteLastItem(enableDeleteLastItem);
-  }, [enableDeleteLastItem]);
-
-  useEffect(() => {
-    setLocalEnableIncrementLastItem(enableIncrementLastItem);
-  }, [enableIncrementLastItem]);
-
-  useEffect(() => {
-    setLocalEnableScreenCalibration(enableScreenCalibration);
-  }, [enableScreenCalibration]);
 
   useEffect(() => {
     setLocalGameMode(gameMode);
@@ -283,54 +243,6 @@ export default function Settings({
       await window.electron.toggleMainWindow(enabled);
     } catch (error) {
       console.error("Failed to toggle main window hotkey:", error);
-    }
-  };
-
-  const handleDeleteLowestItemToggle = async (enabled: boolean) => {
-    setLocalEnableDeleteLowestItem(enabled);
-    onEnableDeleteLowestItemChange(enabled);
-
-    // Save to user config and toggle hotkey
-    try {
-      await window.electron.toggleDeleteLowestItem(enabled);
-    } catch (error) {
-      console.error("Failed to toggle delete lowest item hotkey:", error);
-    }
-  };
-
-  const handleDeleteLastItemToggle = async (enabled: boolean) => {
-    setLocalEnableDeleteLastItem(enabled);
-    onEnableDeleteLastItemChange(enabled);
-
-    // Save to user config and toggle hotkey
-    try {
-      await window.electron.toggleDeleteLastItem(enabled);
-    } catch (error) {
-      console.error("Failed to toggle delete last item hotkey:", error);
-    }
-  };
-
-  const handleIncrementLastItemToggle = async (enabled: boolean) => {
-    setLocalEnableIncrementLastItem(enabled);
-    onEnableIncrementLastItemChange(enabled);
-
-    // Save to user config and toggle hotkey
-    try {
-      await window.electron.toggleIncrementLastItem(enabled);
-    } catch (error) {
-      console.error("Failed to toggle increment last item hotkey:", error);
-    }
-  };
-
-  const handleScreenCalibrationToggle = async (enabled: boolean) => {
-    setLocalEnableScreenCalibration(enabled);
-    onEnableScreenCalibrationChange(enabled);
-
-    // Save to user config and toggle hotkey
-    try {
-      await window.electron.toggleScreenCalibration(enabled);
-    } catch (error) {
-      console.error("Failed to toggle screen calibration hotkey:", error);
     }
   };
 
@@ -547,22 +459,6 @@ export default function Settings({
               <div className="flex justify-between">
                 <span className="font-bold">F1</span>
                 <span>{t("Toggle main window visibility")}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="font-bold">F2</span>
-                <span>{t("Delete lowest value item")}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="font-bold">F3</span>
-                <span>{t("Delete last scanned item")}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="font-bold">F4</span>
-                <span>{t("Add +1 to last scanned item count")}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="font-bold">F6</span>
-                <span>{t("Start scanning calibration")}</span>
               </div>
             </div>
           </div>
@@ -1020,7 +916,6 @@ export default function Settings({
 
             </>}
 
-            {/* Hotkey Toggles */}
             <div className="space-y-3">
               {/* Main Window Toggle (F1) */}
               <div className="flex items-center justify-between">
@@ -1052,123 +947,19 @@ export default function Settings({
                 </button>
               </div>
 
-              {/* Delete Lowest Item (F2) */}
-              <div className="flex items-center justify-between">
+              {/* Screen Calibration */}
+              <div className="flex items-center justify-between gap-3">
                 <div>
-                  <label
-                    htmlFor="deletelowest-toggle"
-                    className="text-sm font-medium cursor-pointer"
-                  >
-                    {t("Delete Lowest Item (F2)")}
-                  </label>
+                  <span className="text-sm font-medium">{t("Screen Calibration")}</span>
                   <p className="text-xs text-surface-400">
-                    {t("Delete the lowest value item from the list")}
+                    {t("Only needed if tooltips do not appear in the game")}
                   </p>
                 </div>
                 <button
-                  id="deletelowest-toggle"
-                  onClick={() => handleDeleteLowestItemToggle(!localEnableDeleteLowestItem)}
-                  className={`relative inline-flex h-5 w-10 min-w-10 items-center rounded-full transition-colors ${
-                    localEnableDeleteLowestItem ? "bg-accent-500" : "bg-surface-600"
-                  }`}
-                  role="switch"
-                  aria-checked={localEnableDeleteLowestItem}
+                  onClick={() => window.electron.requestCalibration()}
+                  className="shrink-0 px-2.5 py-1 text-xs font-medium rounded-md border border-surface-600 bg-surface-700 text-surface-200 hover:bg-surface-600 transition-colors"
                 >
-                  <span
-                    className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
-                      localEnableDeleteLowestItem ? "translate-x-[22px]" : "translate-x-1"
-                    }`}
-                  />
-                </button>
-              </div>
-
-              {/* Delete Last Item (F3) */}
-              <div className="flex items-center justify-between">
-                <div>
-                  <label
-                    htmlFor="deletelast-toggle"
-                    className="text-sm font-medium cursor-pointer"
-                  >
-                    {t("Delete Last Item (F3)")}
-                  </label>
-                  <p className="text-xs text-surface-400">
-                    {t("Delete the most recently scanned item")}
-                  </p>
-                </div>
-                <button
-                  id="deletelast-toggle"
-                  onClick={() => handleDeleteLastItemToggle(!localEnableDeleteLastItem)}
-                  className={`relative inline-flex h-5 w-10 min-w-10 items-center rounded-full transition-colors ${
-                    localEnableDeleteLastItem ? "bg-accent-500" : "bg-surface-600"
-                  }`}
-                  role="switch"
-                  aria-checked={localEnableDeleteLastItem}
-                >
-                  <span
-                    className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
-                      localEnableDeleteLastItem ? "translate-x-[22px]" : "translate-x-1"
-                    }`}
-                  />
-                </button>
-              </div>
-
-              {/* Increment Last Item (F4) */}
-              <div className="flex items-center justify-between">
-                <div>
-                  <label
-                    htmlFor="incrementlast-toggle"
-                    className="text-sm font-medium cursor-pointer"
-                  >
-                    {t("Increment Last Item (F4)")}
-                  </label>
-                  <p className="text-xs text-surface-400">
-                    {t("Add +1 to the most recently scanned item count")}
-                  </p>
-                </div>
-                <button
-                  id="incrementlast-toggle"
-                  onClick={() => handleIncrementLastItemToggle(!localEnableIncrementLastItem)}
-                  className={`relative inline-flex h-5 w-10 min-w-10 items-center rounded-full transition-colors ${
-                    localEnableIncrementLastItem ? "bg-accent-500" : "bg-surface-600"
-                  }`}
-                  role="switch"
-                  aria-checked={localEnableIncrementLastItem}
-                >
-                  <span
-                    className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
-                      localEnableIncrementLastItem ? "translate-x-[22px]" : "translate-x-1"
-                    }`}
-                  />
-                </button>
-              </div>
-
-              {/* Screen Calibration (F6) */}
-              <div className="flex items-center justify-between">
-                <div>
-                  <label
-                    htmlFor="screencalibration-toggle"
-                    className="text-sm font-medium cursor-pointer"
-                  >
-                    {t("Screen Calibration (F6)")}
-                  </label>
-                  <p className="text-xs text-surface-400">
-                    {t("Start the scanning calibration process")}
-                  </p>
-                </div>
-                <button
-                  id="screencalibration-toggle"
-                  onClick={() => handleScreenCalibrationToggle(!localEnableScreenCalibration)}
-                  className={`relative inline-flex h-5 w-10 min-w-10 items-center rounded-full transition-colors ${
-                    localEnableScreenCalibration ? "bg-accent-500" : "bg-surface-600"
-                  }`}
-                  role="switch"
-                  aria-checked={localEnableScreenCalibration}
-                >
-                  <span
-                    className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
-                      localEnableScreenCalibration ? "translate-x-[22px]" : "translate-x-1"
-                    }`}
-                  />
+                  {t("Calibrate")}
                 </button>
               </div>
             </div>

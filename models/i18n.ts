@@ -20,8 +20,16 @@ const RU = {
 
   // Main window
   "Initial Screen Calibration Needed": "Требуется калибровка экрана",
-  "Please press F6 to start the screen scanning configuration process. This is a simple 30 second process to calibrate the OCR for your screen.":
-    "Нажмите F6, чтобы начать настройку сканирования. Калибровка распознавания под ваш экран займёт около 30 секунд.",
+  "The scanner has to learn where the game shows its tooltips on your screen. It takes about 30 seconds.":
+    "Приложению нужно узнать, где игра показывает подсказки на вашем экране. Это займёт около 30 секунд.",
+  Calibrate: "Калибровать",
+  Cancel: "Отмена",
+  "Try again": "Повторить",
+  "Calibration Failed": "Калибровка не удалась",
+  "No item tooltip was found next to the cursor, so nothing was changed. Keep the cursor still on an item until the game shows its name, then press F6.":
+    "Рядом с курсором нет подсказки предмета, поэтому ничего не изменилось. Держите курсор на предмете, пока игра не покажет его название, затем нажмите F6.",
+  "Calibration could not run, so nothing was changed. Another program may be using F6, or an antivirus may be blocking the app.":
+    "Калибровка не запустилась, поэтому ничего не изменилось. Возможно, клавишу F6 использует другая программа или приложение блокирует антивирус.",
   "Fetching Item Prices from Database": "Загрузка цен на предметы",
   "Fetching Items from Database Failed": "Не удалось загрузить предметы",
   "Please try restarting the application and trying again or try again later.":
@@ -38,16 +46,15 @@ const RU = {
   "If you are still running into issues, open an issue on GitHub (Settings > help).":
     "Если проблема осталась, сообщите о ней на GitHub (Настройки > Справка).",
   "LVL {n}": "УР. {n}",
-  "Calibrate the tooltip scanner (F6)": "Калибровка сканера подсказок (F6)",
   "Search log": "Журнал поиска",
   "click a row to remove it": "нажмите на строку, чтобы удалить",
   "Hover an item in the game with the tooltip open and it lands here.":
     "Наведите курсор на предмет в игре, и он появится здесь.",
   "Market total": "Барахолка, всего",
   "Trader total": "Торговцы, всего",
-  "Last scanned (F3 removes, F4 adds one)":
-    "Последний предмет (F3 — удалить, F4 — добавить ещё один)",
-  "Lowest value (F2 removes)": "Самый дешёвый (F2 — удалить)",
+  "Last scanned": "Последний предмет",
+  "Lowest value": "Самый дешёвый",
+  "Add one more": "Добавить ещё один",
   "Click to remove": "Нажмите, чтобы удалить",
   Market: "Барахолка",
   Trader: "Торговец",
@@ -63,10 +70,6 @@ const RU = {
   "Close settings": "Закрыть настройки",
   "Keyboard Shortcuts": "Горячие клавиши",
   "Toggle main window visibility": "Показать или скрыть главное окно",
-  "Delete lowest value item": "Удалить самый дешёвый предмет",
-  "Delete last scanned item": "Удалить последний предмет",
-  "Add +1 to last scanned item count": "Добавить +1 к последнему предмету",
-  "Start scanning calibration": "Начать калибровку",
   "Need help?": "Нужна помощь?",
   "For help or more info about the project, see": "Помощь и сведения о проекте:",
   "Made by Sammer": "Автор: Sammer",
@@ -91,15 +94,9 @@ const RU = {
   "Tooltips always show what the whole item sells for; this adds the value per inventory slot for items bigger than 1x1":
     "Кроме полной цены показывать цену за один слот для предметов больше 1x1",
   "Main Window Toggle (F1)": "Главное окно (F1)",
-  "Delete Lowest Item (F2)": "Удалить самый дешёвый (F2)",
-  "Delete the lowest value item from the list": "Удалить из списка самый дешёвый предмет",
-  "Delete Last Item (F3)": "Удалить последний (F3)",
-  "Delete the most recently scanned item": "Удалить последний отсканированный предмет",
-  "Increment Last Item (F4)": "Добавить к последнему (F4)",
-  "Add +1 to the most recently scanned item count":
-    "Добавить +1 к количеству последнего предмета",
-  "Screen Calibration (F6)": "Калибровка экрана (F6)",
-  "Start the scanning calibration process": "Начать калибровку сканирования",
+  "Screen Calibration": "Калибровка экрана",
+  "Only needed if tooltips do not appear in the game":
+    "Нужна, только если в игре не появляются подсказки",
 };
 
 export type TextKey = keyof typeof RU;

@@ -19,10 +19,6 @@ declare global {
       ) => Promise<TrackerValidationResult>;
       refetchItems: () => Promise<boolean>;
       toggleMainWindow: (enabled: boolean) => Promise<boolean>;
-      toggleDeleteLowestItem: (enabled: boolean) => Promise<boolean>;
-      toggleDeleteLastItem: (enabled: boolean) => Promise<boolean>;
-      toggleIncrementLastItem: (enabled: boolean) => Promise<boolean>;
-      toggleScreenCalibration: (enabled: boolean) => Promise<boolean>;
       // Exposed by the tooltip window's preload only (see ./tooltip.ts)
       onConfigChanged: (callback: (config: UserConfig) => void) => void;
       reportTooltipSize: (size: { width: number; height: number }) => void;
@@ -35,6 +31,7 @@ declare global {
       setPanelOpacity: (opacity: number, commit?: boolean) => void;
       closePanel: () => void;
       requestCalibration: () => void;
+      cancelCalibration: () => void;
       openExternal: (url: string) => void;
       toggleMap: () => void;
       toggleScan: () => void;
@@ -81,22 +78,13 @@ contextBridge.exposeInMainWorld("electron", {
   requestCalibration: () => {
     ipcRenderer.send(IpcConstants.RequestScreenCalibration);
   },
+  cancelCalibration: () => {
+    ipcRenderer.send(IpcConstants.CancelScreenCalibration);
+  },
   refetchItems: () => {
     return ipcRenderer.invoke(IpcConstants.RefetchItems);
   },
   toggleMainWindow: (enabled: boolean) => {
     return ipcRenderer.invoke(IpcConstants.ToggleMainWindow, enabled);
-  },
-  toggleDeleteLowestItem: (enabled: boolean) => {
-    return ipcRenderer.invoke(IpcConstants.ToggleDeleteLowestItem, enabled);
-  },
-  toggleDeleteLastItem: (enabled: boolean) => {
-    return ipcRenderer.invoke(IpcConstants.ToggleDeleteLastItem, enabled);
-  },
-  toggleIncrementLastItem: (enabled: boolean) => {
-    return ipcRenderer.invoke(IpcConstants.ToggleIncrementLastItem, enabled);
-  },
-  toggleScreenCalibration: (enabled: boolean) => {
-    return ipcRenderer.invoke(IpcConstants.ToggleScreenCalibration, enabled);
   },
 });

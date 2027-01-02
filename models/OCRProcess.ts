@@ -57,10 +57,6 @@ export default class OCRProcess {
   // pointing at rather than on what it says
   private hovered: Item | null = null;
 
-  getHoveredItem(): Item | null {
-    return this.hovered;
-  }
-
   public setPriceListWindow(priceListWindow: BrowserWindow): void {
     this.priceListWindow = priceListWindow;
   }

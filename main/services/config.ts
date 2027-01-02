@@ -9,6 +9,10 @@ const REMOVED_SETTINGS = [
   "borderColorRed",
   "borderColorGreen",
   "borderColorBlue",
+  "enableDeleteLowestItem",
+  "enableDeleteLastItem",
+  "enableIncrementLastItem",
+  "enableScreenCalibration",
 ];
 
 export function getUserConfigData(): UserConfig {
@@ -73,10 +77,6 @@ function createUserConfigFile(userDataPath: string): void {
     enableAlwaysOnTop: false,
     tarkovTrackerApiToken: "",
     enableMainWindowToggle: true,
-    enableDeleteLowestItem: true,
-    enableDeleteLastItem: true,
-    enableIncrementLastItem: true,
-    enableScreenCalibration: true,
     usePveMode: false,
     gameMode: "regular",
     showPerSlotPrice: true,

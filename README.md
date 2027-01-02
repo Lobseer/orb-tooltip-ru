@@ -183,6 +183,6 @@ This reads the [Ballistics table on the wiki](https://escapefromtarkov.fandom.co
 
 ## Credits and licenses
 
-The original app is by [sammereye](https://github.com/sammereye/flea-tooltip), developed further by [Magicard](https://github.com/Magicard/orbb-tooltip). Item, price, quest and hideout data comes from [tarkov.dev](https://tarkov.dev), and ammo data from the [Escape from Tarkov Wiki](https://escapefromtarkov.fandom.com). Text recognition by [Tesseract](https://github.com/tesseract-ocr/tesseract). Third-party libraries are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). MIT license.
+The original app is by [sammereye](https://github.com/sammereye/flea-tooltip), developed further by [Magicard](https://github.com/Magicard/orbb-tooltip). Item, price, quest and hideout data comes from [tarkov.dev](https://tarkov.dev), and ammo data from the [Escape from Tarkov Wiki](https://escapefromtarkov.fandom.com). Text recognition by [Tesseract](https://github.com/tesseract-ocr/tesseract). Third-party libraries are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). [MIT license](LICENSE).
 
 Escape from Tarkov is a trademark of Battlestate Games. This is an unofficial fan project, not affiliated with or endorsed by BSG.

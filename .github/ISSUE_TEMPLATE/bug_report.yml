@@ -1,0 +1,93 @@
+name: Bug report / Сообщить об ошибке
+description: Something does not work, or an item is not recognized / Что-то не работает или предмет не распознаётся
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write in English or Russian. / Пишите на русском или английском.
+
+        **No tooltips at all?** Try the calibration steps in the README first. / **Подсказок нет совсем?** Сначала попробуйте калибровку из README.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong? / Что не так?
+      options:
+        - No tooltips at all / Подсказок нет совсем
+        - Some items show nothing / Некоторые предметы не показываются
+        - Wrong item, price or stats / Неверный предмет, цена или характеристики
+        - The app does not start or crashes / Приложение не запускается или вылетает
+        - Something else / Другое
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What happened? / Что произошло?
+      description: |
+        For an item, give its exact name and say where it was: stash, trader, flea market or raid. / Для предмета укажите точное название и место: схрон, торговец, барахолка или рейд.
+    validations:
+      required: true
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot / Скриншот
+      description: |
+        Drag a picture here. It helps most when the game's own tooltip is visible. / Перетащите картинку сюда. Лучше всего, если на ней видна подсказка самой игры.
+  - type: input
+    id: version
+    attributes:
+      label: App version / Версия приложения
+      description: |
+        Right-click TarkovPriceChecker.exe → Properties → Details. / Правой кнопкой по TarkovPriceChecker.exe → Свойства → Подробно.
+      placeholder: "1.7.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: game-language
+    attributes:
+      label: Game language / Язык игры
+      options:
+        - Русский
+        - English
+        - Other / Другой
+    validations:
+      required: true
+  - type: dropdown
+    id: game-mode
+    attributes:
+      label: Game mode in the app / Режим игры в приложении
+      options:
+        - PvP
+        - Season PvP
+        - PvE
+    validations:
+      required: true
+  - type: input
+    id: screen
+    attributes:
+      label: Screen resolution, Windows scale and number of monitors / Разрешение, масштаб Windows и число мониторов
+      placeholder: "2560x1440, 125%, 2"
+    validations:
+      required: true
+  - type: dropdown
+    id: screen-mode
+    attributes:
+      label: Screen mode in Tarkov / Режим экрана в Tarkov
+      description: |
+        The overlay cannot appear over exclusive fullscreen. / Поверх полноэкранного режима подсказки не видны.
+      options:
+        - Borderless / Без рамки
+        - Fullscreen / Полный экран
+        - Windowed / В окне
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log / Журнал
+      description: |
+        Press Win+R, open `%APPDATA%\Tarkov Price Checker\logs` and paste the last lines of `main.log`. It lists the items you hovered, and error lines can include your Windows user name. Do not attach `user-config.json`: it may hold a private token.
+
+        Нажмите Win+R, откройте `%APPDATA%\Tarkov Price Checker\logs` и вставьте последние строки `main.log`. В нём есть предметы, на которые вы наводили курсор, а в строках с ошибками может быть имя пользователя Windows. Не прикладывайте `user-config.json`: в нём может быть личный токен.
+      render: text

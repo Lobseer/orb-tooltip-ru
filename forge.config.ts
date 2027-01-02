@@ -29,6 +29,7 @@ const config: ForgeConfig = {
     extraResource: [
       // Both language models ship beside ocr_cpp.exe.
       process.env.TPC_OCR_DIR || "lib/ocr",
+      "LICENSE",
       "icon.ico",
       "maps",
       // "renderer/assets/item-scanned.wav",

@@ -183,6 +183,6 @@ npm run generate:ammo
 
 ## Благодарности и лицензии
 
-Автор исходного приложения — [sammereye](https://github.com/sammereye/flea-tooltip), развитие — [Magicard](https://github.com/Magicard/orbb-tooltip). Данные о предметах, ценах, заданиях и убежище предоставляет [tarkov.dev](https://tarkov.dev), данные о патронах — [Escape from Tarkov Wiki](https://escapefromtarkov.fandom.com). Распознавание текста: [Tesseract](https://github.com/tesseract-ocr/tesseract). Сторонние библиотеки перечислены в [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Лицензия MIT.
+Автор исходного приложения — [sammereye](https://github.com/sammereye/flea-tooltip), развитие — [Magicard](https://github.com/Magicard/orbb-tooltip). Данные о предметах, ценах, заданиях и убежище предоставляет [tarkov.dev](https://tarkov.dev), данные о патронах — [Escape from Tarkov Wiki](https://escapefromtarkov.fandom.com). Распознавание текста: [Tesseract](https://github.com/tesseract-ocr/tesseract). Сторонние библиотеки перечислены в [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). [Лицензия MIT](LICENSE).
 
 Escape from Tarkov — товарный знак Battlestate Games. Это неофициальный фанатский проект, не связанный с BSG и не одобренный ею.

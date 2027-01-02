@@ -511,7 +511,7 @@ try {
       const levelFloor =
         items?.taskData.levelFloorFrom(gameLog?.getQuestEvents()) ?? 0;
       const trackerLevel = progress?.playerLevel ?? 0;
-      const scannedLevel = taskScan.getCharacterLevel() ?? 0;
+      const scannedLevel = taskScan?.getCharacterLevel() ?? 0;
       const bestLevel = Math.max(trackerLevel, levelFloor, scannedLevel);
       const info = {
         displayName: progress?.displayName ?? null,
@@ -529,6 +529,7 @@ try {
     }
 
     function pushQuestPanelData() {
+      if (!ENABLE_PROGRESS) return;
       pushProfileInfo();
       if (!questPanel || !gameLog || !items) return;
       if (questPanelPushTimer) clearTimeout(questPanelPushTimer);

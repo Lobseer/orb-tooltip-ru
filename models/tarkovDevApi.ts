@@ -1,4 +1,4 @@
-// Shared helper for the json.tarkov.dev flat-file API (see README)
+// Shared helper for the json.tarkov.dev flat-file API
 const TARKOV_DEV_JSON_API = "https://json.tarkov.dev";
 
 const FETCH_TIMEOUT_MS = 90 * 1000;

@@ -47,7 +47,8 @@ const RU = {
     "Если проблема осталась, сообщите о ней на GitHub (Настройки > Справка).",
   "LVL {n}": "УР. {n}",
   "Search log": "Журнал поиска",
-  "click a row to remove it": "нажмите на строку, чтобы удалить",
+  Clear: "Очистить",
+  "click a row to remove one": "нажмите на строку, чтобы убрать один",
   "Hover an item in the game with the tooltip open and it lands here.":
     "Наведите курсор на предмет в игре, и он появится здесь.",
   "Market total": "Барахолка, всего",
@@ -55,7 +56,7 @@ const RU = {
   "Last scanned": "Последний предмет",
   "Lowest value": "Самый дешёвый",
   "Add one more": "Добавить ещё один",
-  "Click to remove": "Нажмите, чтобы удалить",
+  "Click to remove one": "Нажмите, чтобы убрать один",
   Market: "Барахолка",
   Trader: "Торговец",
   "n/a": "нет",
@@ -94,6 +95,9 @@ const RU = {
   "Tooltips always show what the whole item sells for; this adds the value per inventory slot for items bigger than 1x1":
     "Кроме полной цены показывать цену за один слот для предметов больше 1x1",
   "Main Window Toggle (F1)": "Главное окно (F1)",
+  "Clear Search Log": "Очистить журнал",
+  "This key works while the app window is open": "Клавиша работает, пока окно приложения открыто",
+  Off: "Выкл.",
   "Screen Calibration": "Калибровка экрана",
   "Only needed if tooltips do not appear in the game":
     "Нужна, только если в игре не появляются подсказки",

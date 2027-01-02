@@ -12,49 +12,22 @@ export const SCREEN_CONFIG_STEP = hookstate<0 | 1 | 2 | 3 | 4 | 5 | 6>(0);
 export const ITEM_DATABASE_STATUS = hookstate<-1 | 0 | 1>(0);
 export const TRIGGER_SOUND_ON_SCAN_BIT = hookstate<boolean>(false);
 export const TRIGGER_SOUND_ON_UP_BIT = hookstate<boolean>(false);
-export const TRIGGER_SOUND_ON_EXISTS_BIT = hookstate<boolean>(false);
 
+// Called once per hover, so the same item again is one more of it
 export function incomingItem(item: Item | null) {
-  if (item) {
-    const newItem = new ClientItem(item);
-    const itemExists = PRICE_LIST.get().some((x) => x.id === item.id);
-
-    PRICE_LIST.set((prevValue) => {
-      let existingItem = newItem;
-      const checkForExistingItemFilter = [...prevValue].filter(
-        (x) => x.id === item.id
-      );
-
-      if (checkForExistingItemFilter.length > 0) {
-        existingItem = checkForExistingItemFilter[0];
-      }
-
-      existingItem.mostRecentlyAddedItem = true;
-
-      return [
-        ...prevValue
-          .filter((x) => x.id !== existingItem.id)
-          .map((x) => {
-            return {
-              ...x,
-              mostRecentlyAddedItem: false,
-            };
-          }),
-        existingItem,
-      ];
-    });
-
-    // Play different sound based on whether item already existed
-    if (itemExists) {
-      TRIGGER_SOUND_ON_EXISTS_BIT.set(
-        (triggerSoundOnExistsBit) => !triggerSoundOnExistsBit
-      );
-    } else {
-      TRIGGER_SOUND_ON_SCAN_BIT.set(
-        (triggerSoundOnScanBit) => !triggerSoundOnScanBit
-      );
-    }
-  }
+  if (!item) return;
+  const existing = PRICE_LIST.get().find((row) => row.id === item.id);
+  PRICE_LIST.set((rows) => [
+    ...rows
+      .filter((row) => row.id !== item.id)
+      .map((row) => ({ ...row, mostRecentlyAddedItem: false })),
+    {
+      ...new ClientItem(item),
+      count: (existing?.count ?? 0) + 1,
+      mostRecentlyAddedItem: true,
+    },
+  ]);
+  if (!existing) TRIGGER_SOUND_ON_SCAN_BIT.set((bit) => !bit);
 }
 
 export function addToItemCount(id: string) {
@@ -64,8 +37,16 @@ export function addToItemCount(id: string) {
   TRIGGER_SOUND_ON_UP_BIT.set((bit) => !bit);
 }
 
-export function removeItemFromPriceList(id: string) {
-  PRICE_LIST.set((rows) => rows.filter((row) => row.id !== id));
+export function removeOneFromPriceList(id: string) {
+  PRICE_LIST.set((rows) =>
+    rows
+      .map((row) => (row.id === id ? { ...row, count: row.count - 1 } : row))
+      .filter((row) => row.count > 0)
+  );
+}
+
+export function clearPriceList() {
+  PRICE_LIST.set([]);
 }
 
 export function enableTooltips() {
@@ -79,6 +60,8 @@ window.electron.receive(
     incomingItem(newItem);
   }
 );
+
+window.electron.receive(IpcConstants.ClearLog, clearPriceList);
 
 window.electron.receive(IpcConstants.StartScreenConfigure, () => {
   IN_SCREEN_CONFIG.set(true);

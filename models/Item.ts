@@ -1,4 +1,6 @@
 export default class Item {
+  // The smaller of its width and height, in slots
+  shortSide?: number;
   id: string;
   name: string;
   shortName: string;

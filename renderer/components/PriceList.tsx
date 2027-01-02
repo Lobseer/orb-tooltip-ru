@@ -4,12 +4,12 @@ import {
   NO_SCANNING_CONFIG_FOUND,
   PRICE_LIST,
   addToItemCount,
-  removeItemFromPriceList,
+  clearPriceList,
+  removeOneFromPriceList,
   SCREEN_CONFIG_STEP,
   ITEM_DATABASE_STATUS,
   TRIGGER_SOUND_ON_SCAN_BIT,
   TRIGGER_SOUND_ON_UP_BIT,
-  TRIGGER_SOUND_ON_EXISTS_BIT,
 } from "../state/priceList";
 import { ImmutableObject, useHookstate } from "@hookstate/core";
 import {
@@ -22,7 +22,6 @@ import { ClientItem } from "../../models/Item";
 import NumberFlow, { useCanAnimate } from "@number-flow/react";
 import ScannedSound from "../assets/item-scanned.wav";
 import UppedSound from "../assets/item-upped.wav";
-import ItemExistsSound from "../assets/item-exists.wav";
 import Settings from "./Settings";
 import Logo from "../assets/logo.png";
 import IpcConstants from "../../models/IpcConstants";
@@ -30,6 +29,7 @@ import {
   GameMode,
   GAME_MODE_LABELS,
   getGameMode,
+  getClearLogHotkey,
   getLanguage,
 } from "../../models/UserConfig";
 import { formatNumber, itemShortName, traderName } from "../../models/i18n";
@@ -51,15 +51,11 @@ export default function PriceList() {
   const noScanningConfigFound = noScanningConfigFoundHook.get();
   const triggerSoundOnScanBit = triggerSoundOnScanBitHook.get();
   const triggerSoundOnUpBit = triggerSoundOnUpBitHook.get();
-  const triggerSoundOnExistsBitHook = useHookstate(TRIGGER_SOUND_ON_EXISTS_BIT);
-  const triggerSoundOnExistsBit = triggerSoundOnExistsBitHook.get();
 
   const itemScannedAudioRef = useRef<HTMLAudioElement>(null);
   const itemUppedAudioRef = useRef<HTMLAudioElement>(null);
-  const itemExistsAudioRef = useRef<HTMLAudioElement>(null);
   const previousSoundOnScanBitRef = useRef<boolean>(false);
   const previousSoundOnUpBitRef = useRef<boolean>(false);
-  const previousSoundOnExistsBitRef = useRef<boolean>(false);
   const [showSettings, setShowSettings] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [soundVolume, setSoundVolume] = useState(1.0);
@@ -68,6 +64,7 @@ export default function PriceList() {
   const [enableAlwaysOnTop, setEnableAlwaysOnTop] = useState(false);
   const [tarkovTrackerApiToken, setTarkovTrackerApiToken] = useState("");
   const [enableMainWindowToggle, setEnableMainWindowToggle] = useState(true);
+  const [clearLogHotkey, setClearLogHotkey] = useState("");
   const [gameMode, setGameMode] = useState<GameMode>("regular");
   const [showPerSlotPrice, setShowPerSlotPrice] = useState(true);
 
@@ -119,14 +116,14 @@ export default function PriceList() {
         setEnableAlwaysOnTop(config.enableAlwaysOnTop ?? false);
         setTarkovTrackerApiToken(config.tarkovTrackerApiToken ?? "");
         setEnableMainWindowToggle(config.enableMainWindowToggle ?? true);
+        setClearLogHotkey(getClearLogHotkey(config));
         setGameMode(getGameMode(config));
         setShowPerSlotPrice(config.showPerSlotPrice ?? true);
         // Apply volume to audio element - use setTimeout to defer until refs are ready
         const interval = setInterval(() => {
-          if (itemScannedAudioRef.current && itemUppedAudioRef.current && itemExistsAudioRef.current) {
+          if (itemScannedAudioRef.current && itemUppedAudioRef.current) {
             itemScannedAudioRef.current.volume = config.soundVolume ?? 1.0;
             itemUppedAudioRef.current.volume = config.soundVolume ?? 1.0;
-            itemExistsAudioRef.current.volume = config.soundVolume ?? 1.0;
           }
         }, 4666);
 
@@ -140,10 +137,9 @@ export default function PriceList() {
 
   // Update audio volume when soundVolume changes
   useEffect(() => {
-    if (itemScannedAudioRef.current && itemUppedAudioRef.current && itemExistsAudioRef.current) {
+    if (itemScannedAudioRef.current && itemUppedAudioRef.current) {
       itemScannedAudioRef.current.volume = soundVolume;
       itemUppedAudioRef.current.volume = soundVolume;
-      itemExistsAudioRef.current.volume = soundVolume;
     }
   }, [soundVolume]);
 
@@ -179,22 +175,6 @@ export default function PriceList() {
     // Update the previous length for next comparison
     previousSoundOnUpBitRef.current = triggerSoundOnUpBit;
   }, [triggerSoundOnUpBit, soundEnabled]);
-
-  // Play sound when an item already exists in the list
-  useEffect(() => {
-    // Play sound if an item already existed (bit flipped) and sound is enabled
-    if (
-      previousSoundOnExistsBitRef.current != triggerSoundOnExistsBit &&
-      soundEnabled
-    ) {
-      itemExistsAudioRef.current?.play().catch((error) => {
-        // Handle autoplay restrictions gracefully
-        console.log("Could not play exists sound:", error);
-      });
-    }
-
-    previousSoundOnExistsBitRef.current = triggerSoundOnExistsBit;
-  }, [triggerSoundOnExistsBit, soundEnabled]);
 
   // Search log: newest scan at the top (the list itself is in scan order)
   const searchLog = useMemo(() => [...priceList].reverse(), [priceList]);
@@ -357,7 +337,6 @@ export default function PriceList() {
       <div className="tracking-wide flex flex-col h-full font-['Bender'] text-surface-200">
         <audio ref={itemScannedAudioRef} id="item-added-sound" src={ScannedSound} />
         <audio ref={itemUppedAudioRef} id="item-upped-sound" src={UppedSound} />
-        <audio ref={itemExistsAudioRef} id="item-exists-sound" src={ItemExistsSound} />
         {showSettings && (
           <Settings
             onClose={() => setShowSettings(false)}
@@ -375,6 +354,8 @@ export default function PriceList() {
             onTarkovTrackerApiTokenChange={setTarkovTrackerApiToken}
             enableMainWindowToggle={enableMainWindowToggle}
             onEnableMainWindowToggleChange={setEnableMainWindowToggle}
+            clearLogHotkey={clearLogHotkey}
+            onClearLogHotkeyChange={setClearLogHotkey}
             gameMode={gameMode}
             onGameModeChange={setGameMode}
             showPerSlotPrice={showPerSlotPrice}
@@ -417,8 +398,21 @@ export default function PriceList() {
           {t("Search log")}
           {searchLog.length > 0 && <span className="ml-1.5 text-surface-600">{searchLog.length}</span>}
           <span className="ml-auto text-[10px] normal-case tracking-normal font-normal text-surface-600">
-            {t("click a row to remove it")}
+            {t("click a row to remove one")}
           </span>
+          {searchLog.length > 0 && (
+            <button
+              onClick={clearPriceList}
+              className="ml-2 px-2 py-0.5 rounded text-[11px] normal-case tracking-normal font-medium text-surface-300 hover:text-white bg-surface-700/60 hover:bg-surface-600/80 transition-colors"
+            >
+              {t("Clear")}
+              {clearLogHotkey && (
+                <kbd className="ml-1.5 px-1 rounded border border-surface-600 font-['Bender'] text-[10px] text-surface-400">
+                  {clearLogHotkey}
+                </kbd>
+              )}
+            </button>
+          )}
         </div>
         <div className="flex-1 min-h-0 overflow-y-auto space-y-1 pr-0.5 [scrollbar-width:thin] [scrollbar-color:rgb(var(--surface-600))_transparent]">
           {searchLog.length === 0 && (
@@ -515,8 +509,8 @@ function SearchLogRow({
         "flex items-center gap-2 rounded bg-surface-800/70 px-2.5 py-1.5 cursor-pointer hover:bg-surface-700/70 select-none",
         item.mostRecentlyAddedItem && "ring-1 ring-accent-500/60"
       )}
-      onClick={() => removeItemFromPriceList(item.id)}
-      title={[label, t("Click to remove")].filter(Boolean).join(". ")}
+      onClick={() => removeOneFromPriceList(item.id)}
+      title={[label, t("Click to remove one")].filter(Boolean).join(". ")}
     >
       <div className="flex-1 min-w-0">
         <div className="flex items-baseline gap-2 whitespace-nowrap overflow-hidden">
@@ -529,7 +523,7 @@ function SearchLogRow({
             {itemShortName(lang, item)}
           </span>
           {count > 1 && <span className="text-[11px] text-surface-400 shrink-0">x{count}</span>}
-          {showPerSlot && item.slots > 1 && (
+          {showPerSlot && (
             <span className="ml-auto text-[11px] text-surface-500 shrink-0">
               <span className="font-['Nunito']">₽</span>
               {formatNumber(lang, getItemsPricePerSlot(item as ClientItem))}{t("/slot")}
@@ -558,7 +552,7 @@ function SearchLogRow({
       </div>
       <button
         onClick={(event) => {
-          // The row around it removes the item
+          // The row around it removes one
           event.stopPropagation();
           addToItemCount(item.id);
         }}

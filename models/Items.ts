@@ -328,6 +328,7 @@ export default class Items {
             trader: bestTraderOffer,
           },
           slots: item.width * item.height,
+          shortSide: Math.min(item.width, item.height),
           tasks: [] as ItemTask[],
           icon: item.iconLink,
           fleaUnlockLevel:

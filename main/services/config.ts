@@ -77,6 +77,7 @@ function createUserConfigFile(userDataPath: string): void {
     enableAlwaysOnTop: false,
     tarkovTrackerApiToken: "",
     enableMainWindowToggle: true,
+    clearLogHotkey: "F4",
     usePveMode: false,
     gameMode: "regular",
     showPerSlotPrice: true,

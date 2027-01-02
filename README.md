@@ -50,7 +50,11 @@ The armor class appears next to the price of body armor, armor plates, helmets, 
 
 ### Search log
 
-The main window collects every item you hover, with the total flea market and trader value. It does not record items while the window is hidden. Click a row to remove the item, or **+** to add one more of it.
+The main window collects every item you hover, with the total flea market and trader value. It does not record items while the window is hidden.
+
+- **Add one more**: hover the same kind of item again, or click **+**;
+- **Remove one**: click the row;
+- **Clear everything**: the Clear button or **F4**. The key works while the window is open. You can change it or turn it off in the settings.
 
 <img src="docs/images/en/main.png" alt="Main window with the search log and totals" width="600">
 

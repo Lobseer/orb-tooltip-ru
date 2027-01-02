@@ -24,6 +24,15 @@ export function getLanguage(config: UserConfig | null | undefined): Language {
   return config?.language === "en" ? "en" : "ru";
 }
 
+// Keys offered for clearing the search log: F1 shows the window, F6 is used
+// by calibration and F12 is Steam's screenshot key. Empty means turned off
+export const CLEAR_LOG_HOTKEYS = ["F2", "F3", "F4", "F5", "F7", "F8", "F9", "F10", "F11"];
+
+export function getClearLogHotkey(config: UserConfig | null | undefined): string {
+  const key = config?.clearLogHotkey ?? "F4";
+  return CLEAR_LOG_HOTKEYS.includes(key) ? key : "";
+}
+
 export type UserConfig = {
   language?: Language;
   mainWindow: {
@@ -40,6 +49,7 @@ export type UserConfig = {
   tarkovTrackerApiToken?: string;
   syncToTracker?: boolean; // push scanned / logged progress to TarkovTracker (default on)
   enableMainWindowToggle?: boolean;
+  clearLogHotkey?: string;
   usePveMode?: boolean; // superseded by gameMode, kept for old configs
   gameMode?: GameMode;
   showPerSlotPrice?: boolean; // also show the per-slot value for items bigger than 1x1

@@ -8,7 +8,7 @@ const Items = require("../models/Items").default;
 const { fleaPrice, fleaQuote, getItemsPricePerSlot } = require("../utils");
 const { seasonPrice } = require("../models/seasonPrices");
 const { formatNumber, itemShortName, taskName, traderName, translate } = require("../models/i18n");
-const { getLanguage } = require("../models/UserConfig");
+const { getClearLogHotkey, getLanguage } = require("../models/UserConfig");
 
 function catalog() {
   const items = new Items();
@@ -328,6 +328,49 @@ test("closing or minimizing hides to the tray, Exit quits, and without a tray cl
   assert.equal(quits, 2);
 });
 
+test("an item is logged once per hover, not each time the mouse stops on it", () => {
+  const HoverCounter = require("../models/HoverCounter").default;
+  const counter = new HoverCounter(), gpu = { id: "gpu", shortSide: 1 }, rifle = { id: "rifle", shortSide: 2 };
+  // On a 1080-pixel screen, where a slot is 63 pixels
+  const read = (item, x) => counter.read(item, { x, y: 500 }, 1080);
+  assert.equal(read(gpu, 500), true);
+  assert.equal(read(gpu, 520), false);
+  assert.equal(read(gpu, 535), false);
+  assert.equal(read(gpu, 563), true, "the same item in the next slot");
+  counter.move({ x: 700, y: 500 });
+  assert.equal(counter.watching, false);
+  assert.equal(read(gpu, 563), true, "off the item and back");
+  assert.equal(read(rifle, 570), true);
+  assert.equal(read(rifle, 640), false, "a bigger item takes longer to leave");
+  assert.equal(read(gpu, 641), true);
+  // Everything is twice as far apart in 4K
+  assert.equal(counter.read(rifle, { x: 0, y: 0 }, 2160), true);
+  assert.equal(counter.read(rifle, { x: 150, y: 0 }, 2160), false);
+});
+
+test("the search log counts hovers, removes one at a time and only sounds for new items", (t) => {
+  const listeners = {};
+  global.window = { electron: { receive: (channel, run) => { listeners[channel] = run; } } };
+  t.after(() => { delete global.window; });
+  const state = require("../renderer/state/priceList");
+  const rows = () => state.PRICE_LIST.get({ noproxy: true }).map(({ id, count, mostRecentlyAddedItem }) => [id, count, mostRecentlyAddedItem]);
+  const hover = (id) => listeners["new-tooltip-item"](null, { id, name: id, prices: {}, slots: 1, tasks: [] });
+  const sound = () => state.TRIGGER_SOUND_ON_SCAN_BIT.get();
+  hover("a");
+  hover("b");
+  const before = sound();
+  hover("a");
+  assert.equal(sound(), before);
+  assert.deepEqual(rows(), [["b", 1, false], ["a", 2, true]]);
+  state.addToItemCount("b");
+  state.removeOneFromPriceList("a");
+  assert.deepEqual(rows(), [["b", 2, false], ["a", 1, true]]);
+  state.removeOneFromPriceList("a");
+  assert.deepEqual(rows(), [["b", 2, false]]);
+  listeners["clear-log"]();
+  assert.deepEqual(rows(), []);
+});
+
 test("calibration takes F6 only while it waits, and saves nothing unless it finds a tooltip", (t) => {
   const { EventEmitter } = require("node:events"), fs = require("node:fs"), os = require("node:os"), path = require("node:path");
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tpc-")), file = path.join(dir, "scanningConfig.json");
@@ -429,6 +472,7 @@ test("settings from ORBB ToolTip carry over once and new users get defaults", (t
 test("language setting, placeholders and number grouping", () => {
   assert.equal(getLanguage({}), "ru");
   assert.equal(getLanguage({ language: "en" }), "en");
+  assert.deepEqual([{}, { clearLogHotkey: "F8" }, { clearLogHotkey: "" }, { clearLogHotkey: "F1" }].map(getClearLogHotkey), ["F4", "F8", "", ""]);
   assert.equal(translate("ru", "lvl {n}", 25), "ур. 25");
   assert.equal(translate("en", "+{n} more", 3), "+3 more");
   assert.equal(formatNumber("ru", 1234567), "1\u00a0234\u00a0567");
@@ -438,8 +482,9 @@ test("language setting, placeholders and number grouping", () => {
 test("UTF-8 lines survive chunking, stale cursor reads are ignored and movement clears the overlay", async (t) => {
   const key = require.resolve("electron");
   const old = require.cache[key];
+  let cursor = { x: 42, y: 55 };
   const screen = {
-    getCursorScreenPoint: () => ({ x: 42, y: 55 }),
+    getCursorScreenPoint: () => cursor,
     getDisplayNearestPoint: () => ({ scaleFactor: 1, bounds: { x: 0, y: 0, width: 1920, height: 1080 } }),
   };
   require.cache[key] = { exports: { screen, BrowserWindow: class {} } };
@@ -463,4 +508,18 @@ test("UTF-8 lines survive chunking, stale cursor reads are ignored and movement 
   assert.equal(sent[1], null);
   await new Promise(resolve => setTimeout(resolve, 45));
   assert.equal(bounds.width, 0);
+
+  // The log gets an item again only after the cursor has been off it
+  const logged = [];
+  reader.setPriceListWindow({ isVisible: () => true, webContents: { send: (_, item) => logged.push(item.id) } });
+  const stop = (x) => { cursor = { x, y: 55 }; reader.onNewData(`Видеокарта||${x},55\n`); };
+  stop(42);
+  reader.onNewData("MOUSEMOVE\n");
+  stop(50);
+  assert.equal(logged.length, 1);
+  reader.onNewData("MOUSEMOVE\n");
+  cursor = { x: 300, y: 55 };
+  await new Promise(resolve => setTimeout(resolve, 120));
+  stop(50);
+  assert.equal(logged.length, 2);
 });

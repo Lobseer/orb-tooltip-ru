@@ -1,5 +1,6 @@
 export default class IpcConstants {
   static NewTooltipItem = "new-tooltip-item";
+  static ClearLog = "clear-log";
   static StartScreenConfigure = "start-screen-configure";
   static ScreenConfigureStarted = "screen-configure-started";
   static ScreenConfigureScanningSingleRow =

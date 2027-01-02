@@ -7,11 +7,13 @@ import path from "path";
 import { isDev } from "../utils";
 import koffi from "koffi";
 import log from "electron-log";
+import HoverCounter from "./HoverCounter";
 import Item from "./Item";
 
 // How sure an approximate match has to be. On real item names, lower values
 // mostly add wrong items and higher ones mostly lose right ones
 const MIN_SCORE = 50;
+const CURSOR_POLL_MS = 50;
 
 export default class OCRProcess {
   constructor(items: Items, priceListWindow: BrowserWindow) {
@@ -56,6 +58,20 @@ export default class OCRProcess {
   // The item the tooltip is showing, for anything that acts on what you are
   // pointing at rather than on what it says
   private hovered: Item | null = null;
+  private hovers = new HoverCounter();
+  private cursorTimer: NodeJS.Timeout | null = null;
+
+  // Follows the cursor until it has left the item that was logged last
+  private watchCursor(): void {
+    if (this.cursorTimer || !this.hovers.watching) return;
+    this.cursorTimer = setInterval(() => {
+      this.hovers.move(screen.getCursorScreenPoint());
+      if (this.hovers.watching) return;
+      clearInterval(this.cursorTimer);
+      this.cursorTimer = null;
+    }, CURSOR_POLL_MS);
+    this.cursorTimer.unref();
+  }
 
   public setPriceListWindow(priceListWindow: BrowserWindow): void {
     this.priceListWindow = priceListWindow;
@@ -397,6 +413,7 @@ export default class OCRProcess {
       if (incomingData === "MOUSEMOVE") {
         this.tooltipAnchor = null;
         this.hovered = null;
+        this.watchCursor();
         if (this.tooltipWindow) {
           this.tooltipWindow.webContents.send(
             IpcConstants.NewTooltipItem,
@@ -461,7 +478,8 @@ export default class OCRProcess {
           if (mousePos.x === x && mousePos.y === y) {
             if (
               !incomingData.includes("||MENU") &&
-              this.priceListWindow.isVisible()
+              this.priceListWindow.isVisible() &&
+              this.hovers.read(item, electronMousePos, display.bounds.height)
             ) {
               this.priceListWindow.webContents.send(
                 IpcConstants.NewTooltipItem,

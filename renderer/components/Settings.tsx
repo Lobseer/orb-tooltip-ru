@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import {
+  CLEAR_LOG_HOTKEYS,
   UserConfig,
   ENABLE_PROGRESS,
   GameMode,
@@ -30,6 +31,8 @@ interface SettingsProps {
   onTarkovTrackerApiTokenChange: (token: string) => void;
   enableMainWindowToggle: boolean;
   onEnableMainWindowToggleChange: (enabled: boolean) => void;
+  clearLogHotkey: string;
+  onClearLogHotkeyChange: (key: string) => void;
   gameMode: GameMode;
   onGameModeChange: (mode: GameMode) => void;
   showPerSlotPrice: boolean;
@@ -52,6 +55,8 @@ export default function Settings({
   onTarkovTrackerApiTokenChange,
   enableMainWindowToggle,
   onEnableMainWindowToggleChange,
+  clearLogHotkey,
+  onClearLogHotkeyChange,
   gameMode,
   onGameModeChange,
   showPerSlotPrice,
@@ -243,6 +248,17 @@ export default function Settings({
       await window.electron.toggleMainWindow(enabled);
     } catch (error) {
       console.error("Failed to toggle main window hotkey:", error);
+    }
+  };
+
+  const handleClearLogHotkeyChange = async (key: string) => {
+    onClearLogHotkeyChange(key);
+    try {
+      const config: UserConfig = await window.electron.getUserConfig();
+      config.clearLogHotkey = key;
+      await window.electron.setUserConfig(config);
+    } catch (error) {
+      console.error("Failed to save the clear log hotkey:", error);
     }
   };
 
@@ -460,6 +476,12 @@ export default function Settings({
                 <span className="font-bold">F1</span>
                 <span>{t("Toggle main window visibility")}</span>
               </div>
+              {clearLogHotkey && (
+                <div className="flex justify-between">
+                  <span className="font-bold">{clearLogHotkey}</span>
+                  <span>{t("Clear Search Log")}</span>
+                </div>
+              )}
             </div>
           </div>
 
@@ -945,6 +967,29 @@ export default function Settings({
                     }`}
                   />
                 </button>
+              </div>
+
+              {/* Clear Search Log hotkey */}
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <label htmlFor="clearlog-hotkey" className="text-sm font-medium">
+                    {t("Clear Search Log")}
+                  </label>
+                  <p className="text-xs text-surface-400">
+                    {t("This key works while the app window is open")}
+                  </p>
+                </div>
+                <select
+                  id="clearlog-hotkey"
+                  value={clearLogHotkey}
+                  onChange={(e) => handleClearLogHotkeyChange(e.target.value)}
+                  className="shrink-0 px-2 py-1 text-xs font-medium rounded-md border border-surface-600 bg-surface-700 text-surface-200 hover:bg-surface-600 transition-colors"
+                >
+                  <option value="">{t("Off")}</option>
+                  {CLEAR_LOG_HOTKEYS.map((key) => (
+                    <option key={key} value={key}>{key}</option>
+                  ))}
+                </select>
               </div>
 
               {/* Screen Calibration */}

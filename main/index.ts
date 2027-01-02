@@ -28,6 +28,7 @@ import {
   UserConfig,
   ENABLE_PROGRESS,
   getGameMode,
+  getClearLogHotkey,
   getLanguage,
   DEFAULT_QUEST_PANEL_HOTKEY,
   DEFAULT_QUEST_SCAN_HOTKEY,
@@ -53,6 +54,26 @@ function setMainWindowHotkey(enabled: boolean) {
     if (mainWindow.isVisible()) mainWindow.hide();
     else appTray?.showWindow();
   });
+}
+
+// Clears the search log. Left to the game while the window is hidden, as the
+// log is then neither seen nor filled
+let clearLogHotkey = "";
+function updateClearLogHotkey() {
+  if (clearLogHotkey) globalShortcut.unregister(clearLogHotkey);
+  clearLogHotkey = mainWindow.isVisible() ? getClearLogHotkey(getUserConfigData()) : "";
+  if (!clearLogHotkey) return;
+  const clear = () => mainWindow.webContents.send(IpcConstants.ClearLog);
+  if (!globalShortcut.register(clearLogHotkey, clear)) {
+    log.warn(`${clearLogHotkey} is taken by another program and will not clear the log`);
+    clearLogHotkey = "";
+  }
+}
+
+function watchMainWindow(win: BrowserWindow) {
+  win.on("show", updateClearLogHotkey);
+  win.on("hide", updateClearLogHotkey);
+  updateClearLogHotkey();
 }
 
 try {
@@ -314,6 +335,7 @@ try {
 
     appTray = new AppTray(() => mainWindow, appIconPath(), getLanguage(userConfig));
     appTray.attach(mainWindow);
+    watchMainWindow(mainWindow);
 
     // openMainWindow resolves after the page has loaded, so waiting for
     // ready-to-show here would usually miss the event - apply directly
@@ -1267,6 +1289,7 @@ try {
         const previous = getUserConfigData();
         setUserConfigData(userConfig);
         appTray?.setLanguage(getLanguage(userConfig));
+        updateClearLogHotkey();
         const tokenChanged = ENABLE_PROGRESS && (
           (userConfig.tarkovTrackerApiToken ?? "") !== (previous.tarkovTrackerApiToken ?? ""));
         if (ENABLE_PROGRESS && (tokenChanged || (userConfig.syncToTracker !== false) !== (previous.syncToTracker !== false))) {

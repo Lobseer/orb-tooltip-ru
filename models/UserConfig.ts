@@ -17,7 +17,7 @@ export function getGameMode(config: UserConfig | null | undefined): GameMode {
   return config?.usePveMode ? "pve" : "regular";
 }
 
-// Interface and overlay language. Unset means Russian, which this fork is for
+// Interface and overlay language. New settings follow the Windows language
 export type Language = "ru" | "en";
 
 export function getLanguage(config: UserConfig | null | undefined): Language {

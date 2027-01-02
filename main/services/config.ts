@@ -1,7 +1,7 @@
 import { app } from "electron";
 import fs from "fs";
 import path from "path";
-import { UserConfig } from "../../models/UserConfig";
+import { Language, UserConfig } from "../../models/UserConfig";
 
 const REMOVED_SETTINGS = [
   "tarkovMarketApiKey",
@@ -25,6 +25,8 @@ export function getUserConfigData(): UserConfig {
   // Settings that no longer exist, an API key among them: gone from the file
   // the next time it is saved
   for (const key of REMOVED_SETTINGS) delete (userConfig as Record<string, unknown>)[key];
+  // Settings copied from ORBB ToolTip have no language
+  userConfig.language ??= systemLanguage();
   return userConfig;
 }
 
@@ -36,6 +38,12 @@ export function setUserConfigData(userConfig: UserConfig): void {
 
   const userData = JSON.stringify(userConfig);
   fs.writeFileSync(`${userDataPath}/user-config.json`, userData);
+}
+
+// The first of the user's Windows languages that the app has, or English
+function systemLanguage(): Language {
+  const languages = app.getPreferredSystemLanguages().map((tag) => tag.split("-")[0].toLowerCase());
+  return languages.find((lang): lang is Language => lang === "ru" || lang === "en") ?? "en";
 }
 
 function userConfigFileDoesNotExist(userDataPath: string): boolean {
@@ -51,7 +59,7 @@ function createUserConfigFile(userDataPath: string): void {
   }
 
   const newUserConfig: UserConfig = {
-    language: "ru",
+    language: systemLanguage(),
     mainWindow: {
       width: 600,
       height: 400,

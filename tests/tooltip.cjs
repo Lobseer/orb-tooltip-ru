@@ -333,8 +333,8 @@ test("settings from ORBB ToolTip carry over once and new users get defaults", (t
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "tpc-"));
   const key = require.resolve("electron"), service = require.resolve("../main/services/config");
   const old = require.cache[key];
-  let userData;
-  require.cache[key] = { exports: { app: { getPath: (name) => name === "appData" ? root : userData } } };
+  let userData, windows = ["ru-RU"];
+  require.cache[key] = { exports: { app: { getPath: (name) => name === "appData" ? root : userData, getPreferredSystemLanguages: () => windows } } };
   delete require.cache[service];
   t.after(() => {
     if (old) require.cache[key] = old; else delete require.cache[key];
@@ -344,6 +344,11 @@ test("settings from ORBB ToolTip carry over once and new users get defaults", (t
   const { getUserConfigData, setUserConfigData } = require(service);
   const start = (name) => { userData = path.join(root, name); fs.mkdirSync(userData, { recursive: true }); return getUserConfigData(); };
   assert.equal(start("first use").enableTooltips, false);
+  for (const [list, expected] of [[["ru-RU", "en-US"], "ru"], [["en-GB", "ru"], "en"], [["uk-UA", "ru-RU"], "ru"], [["de-DE"], "en"], [[], "en"]]) {
+    windows = list;
+    assert.equal(start(`new user ${list}`).language, expected);
+  }
+  assert.equal(start("first use").language, "ru", "a saved language stays when Windows changes");
   const previous = path.join(root, "tarkov-price-tooltip");
   fs.mkdirSync(previous);
   const kept = { gameMode: "pvp-season", enableTooltips: true, language: "en" };
@@ -356,6 +361,11 @@ test("settings from ORBB ToolTip carry over once and new users get defaults", (t
   assert.equal(start("Tarkov Price Checker").gameMode, "pve");
   assert.doesNotMatch(fs.readFileSync(path.join(userData, "user-config.json"), "utf8"), /secret/);
   assert.equal(fs.readFileSync(path.join(previous, "user-config.json"), "utf8"), saved);
+  const unset = path.join(root, "no language");
+  fs.mkdirSync(unset);
+  fs.writeFileSync(path.join(unset, "user-config.json"), "{}");
+  windows = ["ru-RU"];
+  assert.equal(start("no language").language, "ru");
 });
 
 test("language setting, placeholders and number grouping", () => {

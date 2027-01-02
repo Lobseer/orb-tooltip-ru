@@ -4,147 +4,149 @@
 
 # Tarkov Price Checker
 
-**Русский** · [English](README.en.md)
+**English** · [Русский](README.ru.md)
 
-**Наведите курсор на предмет в Escape from Tarkov и сразу увидите, сколько он стоит и нужен ли он вам. Без Alt+Tab.**
+**Hover an item in Escape from Tarkov and see at once what it is worth and whether you need it. No Alt+Tab.**
 
-<img src="docs/images/ru/tooltip.png" alt="Подсказка для АК-74М: цена на барахолке, цена торговца и задание, для которого нужен предмет" width="417">
+<img src="docs/images/en/tooltip.png" alt="Tooltip for the AK-74M: flea market price, trader price and the quest that needs it" width="427">
 
 </div>
 
-Работает и с русской, и с английской версией игры. Язык предметов определяется сам, а интерфейс и подсказки можно переключить между русским и английским в настройках.
+Works with both the English and the Russian version of the game. The item language is detected automatically, and you can switch the app and its tooltips between English and Russian in the settings.
 
-## Возможности
+> On first start the app uses your Windows language: Russian if Windows is in Russian, otherwise usually English. To change it, click the gear and choose the language at the top.
 
-**Подсказки к предметам.** Наведите курсор на предмет в схроне, у торговца, на барахолке или в рейде. Рядом с игровой подсказкой появится ещё одна:
+## Features
 
-- **цена всего предмета**: средняя на барахолке и лучшая у торговцев; для предметов больше 1x1 также цена за слот;
-- **задания и улучшения убежища**, для которых нужен предмет, и сколько штук. Галочка в кружке означает, что предмет должен быть найден в рейде.
+**Item tooltips.** Hover an item in your stash, at a trader, on the flea market or in a raid. A second tooltip appears next to the game's own:
 
-**Характеристики патронов.** Рядом с ценой патрона или коробки с патронами появляются ещё два блока:
+- **what the whole item is worth**: the flea market average and the best trader offer, plus the price per slot for items larger than 1x1;
+- **the quests and hideout upgrades that need it**, and how many. A tick in the circle means the item must be found in raid.
 
-<img src="docs/images/ru/ammo.png" alt="Подсказка для патрона M855A1 с оценками по классам брони, уроном и пробитием" width="501">
+**Ammo stats.** Two more boxes appear next to the price of a round or an ammo pack:
 
-- **БРОНЯ**: оценка против каждого класса брони, от **S** (почти всегда пробивает) до **F** (бесполезен);
-- **УРОН**: урон за выстрел, для дроби указан за каждую дробину (`8×50`). Оценка от **S** до **F** сравнивает патрон только с другими патронами того же калибра;
-- **ПРОБИТИЕ**: пробивная способность патрона, для дроби указана за каждую дробину.
+<img src="docs/images/en/ammo.png" alt="Tooltip for the M855A1 round with ratings by armor class, damage and penetration" width="398">
 
-**Класс брони.** Рядом с ценой бронежилета, бронеплиты, шлема, забрала или защитных очков показан класс брони:
+- **ARMOR**: a rating against each armor class, from **S** (almost always penetrates) to **F** (useless);
+- **DMG**: damage per shot, given per pellet for buckshot (`8×50`). The **S** to **F** rating compares a round only with others of the same caliber;
+- **PEN**: the round's penetration power, given per pellet for buckshot.
 
-<img src="docs/images/ru/armor.png" alt="Подсказка для бронежилета 6Б43 с классом брони с плитами и без них" width="513">
+**Armor class.** The armor class appears next to the price of body armor, armor plates, helmets, face shields and protective glasses:
 
-- **КЛАСС**: класс предмета; для бронежилетов с карманами под плиты он указан со стандартными плитами;
-- **БЕЗ ПЛИТ**: класс того же бронежилета, если плиты вынуть. Прочерк означает, что без плит он не защищает. Какие плиты стоят внутри, приложение не видит.
+<img src="docs/images/en/armor.png" alt="Tooltip for the 6B43 body armor with its class with and without plates" width="477">
 
-**Журнал поиска.** В главном окне собираются все предметы, на которые вы наводили курсор, и их общая стоимость на барахолке и у торговцев. Пока окно скрыто, журнал не пополняется.
+- **CLASS**: the item's class; for armor that takes plates, this is with its stock plates;
+- **NO PLATES**: the class of the same armor with the plates taken out. A dash means it gives no protection without them. The app cannot see which plates are inside.
 
-<img src="docs/images/ru/main.png" alt="Главное окно с журналом поиска и общей стоимостью" width="600">
+**Search log.** The main window collects every item you hover, with the total flea market and trader value. It does not record items while the window is hidden.
 
-**Работа в трее.** Если закрыть или свернуть окно, приложение останется в трее, а подсказки продолжат работать. Щёлкните по значку, чтобы вернуть окно. В меню по правой кнопке есть «Настройки» и «Выход».
+<img src="docs/images/en/main.png" alt="Main window with the search log and totals" width="600">
 
-Цены берутся с [tarkov.dev](https://tarkov.dev) и обновляются каждые 15 минут. Для барахолки показывается **средняя цена за 24 часа**, поэтому она может отличаться от самого дешёвого предложения в игре.
+**Tray.** Close or minimize the window and the app stays in the tray while the tooltips keep working. Click the icon to bring the window back. Right-click it for Settings and Exit.
 
-Приложение только читает изображение с экрана. Оно не обращается к файлам и памяти игры и ничего в ней не нажимает. Как и любой оверлей, используйте его на свой страх и риск с учётом правил BSG.
+Prices come from [tarkov.dev](https://tarkov.dev) and refresh every 15 minutes. The flea market price is the **24-hour average**, so it can differ from the cheapest offer in the game.
 
-### Отличия от оригинала
+The app only reads the picture on your screen. It does not access the game's files or memory, and it does not press anything in the game. As with any overlay, use it at your own risk and with BSG's rules in mind.
 
-Это форк [ORBB ToolTip](https://github.com/Magicard/orbb-tooltip). В нём отключены панель заданий, карта, чтение журналов игры и синхронизация с TarkovTracker. Они описаны в [README оригинала](https://github.com/Magicard/orbb-tooltip#readme).
+### Differences from the original
 
-## Установка
+This is a fork of [ORBB ToolTip](https://github.com/Magicard/orbb-tooltip). The quest panel, the map, game log reading and TarkovTracker sync are turned off here. They are described in the [original README](https://github.com/Magicard/orbb-tooltip#readme).
 
-Нужна 64-разрядная Windows 10 или 11.
+## Installation
 
-1. Откройте [страницу релизов](https://github.com/Lobseer/Tarkov-Price-Checker/releases) и скачайте один из файлов:
-   - `TarkovPriceChecker-Portable-x64.zip`: распакуйте папку целиком и запустите `TarkovPriceChecker.exe`. Нужен [Microsoft Visual C++ x64](https://aka.ms/vs/17/release/vc_redist.x64.exe), обычно он уже установлен;
-   - `TarkovPriceChecker-Setup-x64.exe`: установщик для текущего пользователя. При необходимости он сам установит Visual C++.
-2. В настройках графики Tarkov выберите режим экрана **«Без рамки» (Borderless)**. Поверх полноэкранного режима оверлей не виден. Если мониторов несколько, игра должна быть на основном.
-3. В приложении нажмите на шестерёнку и включите **«Включить подсказки»**.
-4. Там же выберите **режим игры**: PvP, Сезон PvP или PvE. Цены в них сильно отличаются.
+You need 64-bit Windows 10 or 11.
 
-<img src="docs/images/ru/settings.png" alt="Настройки: язык, подсказки, режим игры" width="590">
+1. Open the [releases page](https://github.com/Lobseer/Tarkov-Price-Checker/releases) and download one of these:
+   - `TarkovPriceChecker-Portable-x64.zip`: extract the whole folder and run `TarkovPriceChecker.exe`. It needs [Microsoft Visual C++ x64](https://aka.ms/vs/17/release/vc_redist.x64.exe), which most PCs already have;
+   - `TarkovPriceChecker-Setup-x64.exe`: an installer for the current user. It adds Visual C++ if it is missing.
+2. In Tarkov's graphics settings, set the screen mode to **Borderless**. The overlay cannot appear over exclusive fullscreen. If you have several monitors, keep the game on the primary one.
+3. In the app, click the gear and turn on **Enable Tooltips**.
+4. Choose your **Game Mode** there too: PvP, Season PvP or PvE. Prices differ a lot between them.
 
-Перед обновлением закройте приложение через «Выход» в меню трея.
+<img src="docs/images/en/settings.png" alt="Settings: language, tooltips and game mode" width="590">
 
-> Сборки не подписаны, поэтому Windows может показать предупреждение. ClamAV находит в `TarkovPriceChecker.exe` угрозу `Win.Packed.Mikey-9859688-0`. Это ложное срабатывание: так же он реагирует на исходный файл Electron 32.1.2. При сборке релиза проверяется, что код программы совпадает с официальным. Если антивирус сообщает о чём-то другом, не запускайте файл.
+Before updating, quit the app with Exit in the tray menu.
 
-### Калибровка
+> The builds are not signed, so Windows may show a warning. ClamAV reports `Win.Packed.Mikey-9859688-0` in `TarkovPriceChecker.exe`. This is a false positive: it reports the same for the original Electron 32.1.2 file. Each release build checks that the program's code matches the official one. If your antivirus reports anything else, do not run the file.
 
-Нужна, только если подсказки не появляются.
+### Calibration
 
-1. Откройте схрон и наведите курсор на предмет, чтобы появилась игровая подсказка с названием.
-2. Нажмите **F6**.
-3. Не сдвигая мышь, нажмите **F6** ещё раз и дождитесь сообщения «Калибровка завершена».
-4. Выберите «Выход» в меню трея и запустите приложение снова.
+Only needed if tooltips do not appear.
 
-## Горячие клавиши
+1. Open your stash and hover an item until the game shows its name.
+2. Press **F6**.
+3. Without moving the mouse, press **F6** again and wait for "Configuration Complete".
+4. Choose Exit in the tray menu and start the app again.
 
-| Клавиша | Действие |
+## Hotkeys
+
+| Key | Action |
 | --- | --- |
-| **F1** | Показать или скрыть окно приложения |
-| **F2** | Удалить из журнала самый дешёвый предмет |
-| **F3** | Удалить последний предмет |
-| **F4** | Добавить ещё одну штуку последнего предмета |
-| **F6** | Калибровка экрана |
-| **Ctrl + средняя кнопка мыши** | Открыть таблицу патронов этого калибра на eft-ammo.com |
-| **F12** | Инструменты разработчика |
+| **F1** | Show or hide the app window |
+| **F2** | Remove the lowest-value item from the log |
+| **F3** | Remove the last item |
+| **F4** | Add one more of the last item |
+| **F6** | Screen calibration |
+| **Ctrl + middle mouse button** | Open the ammo chart for that caliber on eft-ammo.com |
+| **F12** | Developer tools |
 
-Клавиши F1–F6 можно отключить в настройках.
+F1 to F6 can be turned off in the settings.
 
-## Если что-то не работает
+## Troubleshooting
 
-**Подсказка не появляется.** Проверьте по порядку: режим экрана без рамки, включённые подсказки, калибровка. Держите курсор на предмете, пока не появится подсказка самой игры: приложение читает именно её.
+**No tooltip appears.** Check in this order: borderless mode, tooltips enabled, calibration. Keep the cursor on the item until the game's own tooltip appears, because that is what the app reads.
 
-**Распознаются не все предметы.** Сканер находит подсказку по цвету рамки. Если BSG изменит интерфейс, понадобится обновление приложения. Нераспознанный текст записывается в `%APPDATA%\Tarkov Price Checker\logs\main.log`.
+**Some items are not recognized.** The scanner finds the tooltip by its border color. If BSG changes the interface, the app will need an update. Text it could not match is written to `%APPDATA%\Tarkov Price Checker\logs\main.log`.
 
-**Есть цена торговца, но нет цены на барахолке.** Предмет нельзя продать на барахолке, или для выбранного режима ещё нет данных. Цены другого режима не подставляются. Пометка «Старая цена» в сезонном режиме означает, что данным больше суток или их дата неизвестна.
+**There is a trader price but no flea market price.** The item cannot be sold on the flea market, or there is no data for the chosen mode yet. Prices from another mode are never used instead. In seasonal mode, "Old quote" means the data is more than a day old or its date is unknown.
 
-**Долго идёт загрузка или «Не удалось загрузить предметы».** Сайт tarkov.dev недоступен, или интернет работает медленно. Приложение само повторит попытку через минуту.
+**Loading takes long, or "Fetching Items from Database Failed".** tarkov.dev is unavailable or your connection is slow. The app tries again after a minute.
 
-**Где хранятся настройки.** В файле `%APPDATA%\Tarkov Price Checker\user-config.json`. Если вы перешли с ORBB ToolTip, в нём может остаться токен TarkovTracker, поэтому никому его не отправляйте. Если раньше вы пользовались ORBB ToolTip, его настройки скопируются при первом запуске. Не запускайте оба приложения одновременно: подсказки будут двоиться.
+**Where are the settings?** In `%APPDATA%\Tarkov Price Checker\user-config.json`. If you came from ORBB ToolTip, it may still hold a TarkovTracker token, so do not send it to anyone. If you used ORBB ToolTip before, its settings are copied on the first start. Do not run both apps at once, or you will see two tooltips.
 
-## Как это устроено
+## How it works
 
-1. Небольшая программа `ocr_cpp.exe` (Tesseract OCR) ищет возле курсора рамку игровой подсказки и читает название предмета.
-2. Основной процесс Electron находит предмет в базе по русскому или английскому названию с учётом типичных ошибок распознавания. Для него подбираются цены, задания и улучшения убежища с `json.tarkov.dev`.
-3. Прозрачное окно поверх игры показывает результат рядом с курсором.
+1. A small program, `ocr_cpp.exe` (Tesseract OCR), looks for the border of the game's tooltip near the cursor and reads the item name.
+2. The main Electron process finds the item by its English or Russian name, allowing for typical reading errors, and looks up prices, quests and hideout upgrades from `json.tarkov.dev`.
+3. A transparent window over the game shows the result next to the cursor.
 
-## Для разработчиков
+## For developers
 
-### Запуск и проверка
+### Running and testing
 
-Нужны Windows и Node.js 22.13 или новее. Приложение собирает [Vite](https://vite.dev) через Electron Forge.
+You need Windows and Node.js 22.13 or newer. The app is built with [Vite](https://vite.dev) through Electron Forge.
 
 ```powershell
 npm ci
-npm start                  # запуск для разработки
-npm run package            # готовая папка в out/TarkovPriceChecker-win32-x64
+npm start                  # run in development
+npm run package            # build the app folder in out/TarkovPriceChecker-win32-x64
 
 node -r ts-node/register/transpile-only --test tests/tooltip.cjs
 npx --no-install tsc --noEmit
 ```
 
-При `npm start` изменения интерфейса видны сразу. Если они не появляются, проверьте, не встраивает ли антивирус или блокировщик рекламы (например, AdGuard) свои скрипты в страницы `localhost`.
+With `npm start`, interface changes appear immediately. If they do not, check whether an antivirus or ad blocker (such as AdGuard) is adding its scripts to `localhost` pages.
 
-После новой сборки калибровку нужно повторить, если вы ею пользовались.
+If you use calibration, repeat it after each new build.
 
-### Выпуск релиза
+### Publishing a release
 
-Номер версии хранится в `package.json`, тег должен с ним совпадать. Команда `npm version` меняет номер, создаёт коммит и тег:
+The version is stored in `package.json`, and the tag must match it. `npm version` changes the number and creates the commit and the tag:
 
 ```powershell
-npm version patch          # 1.6.0 → 1.6.1; для новых функций: minor
+npm version patch          # 1.6.0 → 1.6.1; use minor for new features
 git push origin main --follow-tags
 ```
 
-GitHub Actions запустит тесты, соберёт приложение, проверит его ClamAV и загрузит обе языковые модели в Windows. Затем zip и установщик появятся в **черновике** релиза. Проверьте его и нажмите **Publish release**. Опубликованный релиз повторно не перезаписывается.
+GitHub Actions runs the tests, builds the app, scans it with ClamAV and loads both language models on Windows. The zip and the installer then appear on a **draft** release. Check it and press **Publish release**. A published release is never overwritten.
 
-Процесс описан в [windows-release.yml](.github/workflows/windows-release.yml), допустимое ложное срабатывание антивируса — в [check-scan.mjs](scripts/check-scan.mjs).
+The process is defined in [windows-release.yml](.github/workflows/windows-release.yml), and the accepted antivirus false positive in [check-scan.mjs](scripts/check-scan.mjs).
 
-### Сборка сканера
+### Building the scanner
 
-Готовые `ocr_cpp.exe` и `configure_screen.exe` уже лежат в `lib/ocr`. Они собраны LLVM-MinGW с теми же параметрами, что и в [build-windows-ci.sh](scripts/build-windows-ci.sh). При выпуске релиза GitHub собирает их заново из исходников.
+`ocr_cpp.exe` and `configure_screen.exe` are included in `lib/ocr`. They were built with LLVM-MinGW, using the same options as [build-windows-ci.sh](scripts/build-windows-ci.sh). For each release, GitHub rebuilds them from source.
 
-После изменения кода в `lib/ocr_cpp` или `lib/configure_screen` их можно собрать и в Visual Studio 2022 Build Tools с компонентами C++ и [vcpkg](https://github.com/microsoft/vcpkg). Результат записывается в `lib/ocr`:
+After changing the code in `lib/ocr_cpp` or `lib/configure_screen`, you can also build them with Visual Studio 2022 Build Tools (with the C++ components) and [vcpkg](https://github.com/microsoft/vcpkg). The result is written to `lib/ocr`:
 
 ```powershell
 vcpkg install tesseract:x64-windows
@@ -153,34 +155,34 @@ msbuild lib\ocr_cpp\ocr_cpp.vcxproj /p:Configuration=Release /p:Platform=x64 /p:
 msbuild lib\configure_screen\configure_screen.vcxproj /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143
 ```
 
-Проверка языковых моделей, запускать из `lib/ocr`:
+To check the language models, run this in `lib/ocr`:
 
 ```powershell
 .\ocr_cpp.exe --check-languages
 ```
 
-Русская модель взята из [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast/blob/87416418657359cb625c412a48b6e1d6d41c29bd/rus.traineddata), SHA-256 `e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225`.
+The Russian model comes from [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast/blob/87416418657359cb625c412a48b6e1d6d41c29bd/rus.traineddata), SHA-256 `e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225`.
 
-### Установщик на своём компьютере
+### Building the installer locally
 
-Обычно он не нужен: установщик собирает GitHub. Для локальной сборки:
+You do not normally need this, because GitHub builds the installer. To do it yourself:
 
-1. Установите NSIS 3.11 и добавьте `makensis` в PATH. В официальной версии для Windows нет 64-разрядных модулей `amd64-unicode`. Их можно взять из папок `Stubs` и `Plugins` пакета Debian `nsis-common` 3.11.
-2. Скачайте [Visual C++ x64](https://download.visualstudio.microsoft.com/download/pr/ced55bd0-7b56-4221-832d-ba87f2f40e8c/CC0FF0EB1DC3F5188AE6300FAEF32BF5BEEBA4BDD6E8E445A9184072096B713B/VC_redist.x64.exe) и сохраните как `out/VC_redist.x64.exe`. Скрипт проверит контрольную сумму.
-3. Выполните `npm run package`, затем `node scripts/windows-setup.mjs`. Результат появится в `out/setup`.
+1. Install NSIS 3.11 and add `makensis` to PATH. The official Windows version lacks the 64-bit `amd64-unicode` modules. You can take them from the `Stubs` and `Plugins` folders of Debian's `nsis-common` 3.11 package.
+2. Download [Visual C++ x64](https://download.visualstudio.microsoft.com/download/pr/ced55bd0-7b56-4221-832d-ba87f2f40e8c/CC0FF0EB1DC3F5188AE6300FAEF32BF5BEEBA4BDD6E8E445A9184072096B713B/VC_redist.x64.exe) and save it as `out/VC_redist.x64.exe`. The script verifies its checksum.
+3. Run `npm run package`, then `node scripts/windows-setup.mjs`. The result appears in `out/setup`.
 
-Переменная `TPC_OCR_DIR` задаёт другую папку со сканером (она должна называться `ocr`), `TPC_ELECTRON_ZIP_DIR` — папку с уже скачанным архивом Electron.
+`TPC_OCR_DIR` sets a different scanner folder (it must be named `ocr`), and `TPC_ELECTRON_ZIP_DIR` a folder with an already downloaded Electron archive.
 
-### Обновление таблицы патронов
+### Updating the ammo table
 
 ```powershell
 npm run generate:ammo
 ```
 
-Команда читает [таблицу Ballistics на вики](https://escapefromtarkov.fandom.com/wiki/Ballistics) и обновляет `models/ammoEffectiveness.generated.ts`. [ammo-data.yml](.github/workflows/ammo-data.yml) может делать это каждую неделю и открывать pull request. В форках GitHub отключает такие задачи по расписанию, поэтому её нужно включить на вкладке Actions. Также включите **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests**.
+This reads the [Ballistics table on the wiki](https://escapefromtarkov.fandom.com/wiki/Ballistics) and updates `models/ammoEffectiveness.generated.ts`. [ammo-data.yml](.github/workflows/ammo-data.yml) can do this weekly and open a pull request. GitHub turns off scheduled workflows in forks, so enable it on the Actions tab, and also turn on **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests**.
 
-## Благодарности и лицензии
+## Credits and licenses
 
-Автор исходного приложения — [sammereye](https://github.com/sammereye/flea-tooltip), развитие — [Magicard](https://github.com/Magicard/orbb-tooltip). Данные о предметах, ценах, заданиях и убежище предоставляет [tarkov.dev](https://tarkov.dev), данные о патронах — [Escape from Tarkov Wiki](https://escapefromtarkov.fandom.com). Распознавание текста: [Tesseract](https://github.com/tesseract-ocr/tesseract). Сторонние библиотеки перечислены в [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Лицензия MIT.
+The original app is by [sammereye](https://github.com/sammereye/flea-tooltip), developed further by [Magicard](https://github.com/Magicard/orbb-tooltip). Item, price, quest and hideout data comes from [tarkov.dev](https://tarkov.dev), and ammo data from the [Escape from Tarkov Wiki](https://escapefromtarkov.fandom.com). Text recognition by [Tesseract](https://github.com/tesseract-ocr/tesseract). Third-party libraries are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). MIT license.
 
-Escape from Tarkov — товарный знак Battlestate Games. Это неофициальный фанатский проект, не связанный с BSG и не одобренный ею.
+Escape from Tarkov is a trademark of Battlestate Games. This is an unofficial fan project, not affiliated with or endorsed by BSG.

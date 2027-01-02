@@ -8,7 +8,7 @@ const Items = require("../models/Items").default;
 const { fleaPrice, fleaQuote, getItemsPricePerSlot } = require("../utils");
 const { seasonPrice } = require("../models/seasonPrices");
 const { formatNumber, itemShortName, taskName, traderName, translate } = require("../models/i18n");
-const { getClearLogHotkey, getLanguage } = require("../models/UserConfig");
+const { getLanguage } = require("../models/UserConfig");
 
 function catalog() {
   const items = new Items();
@@ -371,6 +371,86 @@ test("the search log counts hovers, removes one at a time and only sounds for ne
   assert.deepEqual(rows(), []);
 });
 
+test("hotkeys are read from key presses and work whatever the keyboard language", () => {
+  const { getHotkeys, hotkeyLabel, readHotkey, virtualKey } = require("../models/hotkeys");
+  const press = (code, ...held) => { const read = readHotkey({ code, ...Object.fromEntries(held.map((name) => [name + "Key", true])) }); return read && (read.key ?? read.problem); };
+  const cases = [
+    ["F9"], ["Numpad5"], ["NumpadAdd", "shift"], ["KeyK", "ctrl"], ["Digit1", "ctrl", "alt"], ["BracketLeft", "alt"], ["F4", "ctrl"],
+    ["KeyK"], ["KeyK", "shift"], ["Space"], ["F6"], ["F4", "alt"], ["KeyD", "meta"], ["CapsLock"], ["ControlLeft", "ctrl"],
+  ];
+  assert.deepEqual(cases.map((given) => press(...given)), [
+    "F9", "num5", "Shift+numadd", "Ctrl+K", "Ctrl+Alt+1", "Alt+[", "Ctrl+F4",
+    "modifier", "modifier", "modifier", "calibration", "unsupported", "unsupported", "unsupported", null,
+  ]);
+  assert.deepEqual(["Ctrl+num5", "numadd", "Ctrl+K", "F4"].map(hotkeyLabel), ["Ctrl+Num 5", "Num +", "Ctrl+K", "F4"]);
+  assert.deepEqual(["F1", "Ctrl+F12", "num5", "Ctrl+K", "Alt+[", "Shift+PageUp"].map(virtualKey), [0x70, 0x7b, 0x65, 0x4b, 0xdb, 0x21]);
+  assert.deepEqual(getHotkeys({ hotkeys: { clearLog: "" } }), { toggleWindow: "F1", clearLog: "" });
+});
+
+test("changing a hotkey saves it only if it is free, and a hidden window gives up the log key", async (t) => {
+  const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const { EventEmitter } = require("node:events"), fs = require("node:fs"), os = require("node:os"), path = require("node:path");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "tpc-")), file = path.join(root, "user-config.json");
+  const key = require.resolve("electron"), modules = ["config", "hotkeys"].map((name) => require.resolve(`../main/services/${name}`));
+  const old = require.cache[key], held = {};
+  // Electron reports a key again if it is registered while being reported
+  let reporting = false, down = true;
+  const press = (name) => { reporting = true; held[name](); reporting = false; };
+  require.cache[key] = { exports: {
+    app: { getPath: () => root, getPreferredSystemLanguages: () => ["en"] },
+    globalShortcut: {
+      register: (name, run) => { assert.equal(reporting, false); if (name === "bad") throw Error("conversion"); if (name === "F8" || held[name]) return false; held[name] = run; return true; },
+      unregister: (name) => { assert.equal(reporting, false); changes++; delete held[name]; },
+    },
+  } };
+  for (const name of modules) delete require.cache[name];
+  t.after(() => {
+    if (old) require.cache[key] = old; else delete require.cache[key];
+    for (const name of modules) delete require.cache[name];
+    fs.rmSync(root, { recursive: true });
+  });
+  // The switch this replaced was off
+  fs.writeFileSync(file, '{"enableMainWindowToggle":false}');
+  const Hotkeys = require("../main/services/hotkeys").default;
+  let visible = true, changes = 0;
+  const win = Object.assign(new EventEmitter(), { isVisible: () => visible }), ran = [];
+  const toggle = () => { ran.push("window"); visible = !visible; win.emit(visible ? "show" : "hide"); };
+  const hotkeys = new Hotkeys(() => win, { toggleWindow: toggle, clearLog: () => ran.push("clear") }, () => down);
+  const keys = () => Object.keys(held).sort();
+  hotkeys.watch(win);
+  assert.deepEqual(keys(), ["F4"]);
+  assert.equal(hotkeys.set("toggleWindow", "F2"), true);
+  assert.equal(hotkeys.set("clearLog", "F8"), false);
+  assert.deepEqual(keys(), ["F2", "F4"]);
+  assert.deepEqual(JSON.parse(fs.readFileSync(file, "utf8")).hotkeys, { toggleWindow: "F2" });
+  press("F4");
+  changes = 0;
+  press("F2");
+  await pause(60);
+  // Held down, so still the same press
+  press("F2");
+  await pause(60);
+  assert.deepEqual(ran, ["clear", "window"]);
+  assert.deepEqual([keys(), changes], [["F2"], 1], "only the log key changes with the window");
+  down = false;
+  await pause(60);
+  press("F2");
+  await pause(60);
+  assert.deepEqual([ran.length, keys()], [3, ["F2", "F4"]]);
+  hotkeys.pause(true);
+  assert.deepEqual(keys(), []);
+  win.emit("blur");
+  assert.deepEqual(keys(), ["F2", "F4"]);
+  visible = false;
+  win.emit("hide");
+  assert.deepEqual(keys(), ["F2"]);
+  visible = true;
+  win.emit("show");
+  assert.equal(hotkeys.set("clearLog", ""), true);
+  assert.equal(hotkeys.set("toggleWindow", "bad"), false);
+  assert.deepEqual(keys(), ["F2"]);
+});
+
 test("calibration takes F6 only while it waits, and saves nothing unless it finds a tooltip", (t) => {
   const { EventEmitter } = require("node:events"), fs = require("node:fs"), os = require("node:os"), path = require("node:path");
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tpc-")), file = path.join(dir, "scanningConfig.json");
@@ -472,7 +552,6 @@ test("settings from ORBB ToolTip carry over once and new users get defaults", (t
 test("language setting, placeholders and number grouping", () => {
   assert.equal(getLanguage({}), "ru");
   assert.equal(getLanguage({ language: "en" }), "en");
-  assert.deepEqual([{}, { clearLogHotkey: "F8" }, { clearLogHotkey: "" }, { clearLogHotkey: "F1" }].map(getClearLogHotkey), ["F4", "F8", "", ""]);
   assert.equal(translate("ru", "lvl {n}", 25), "ур. 25");
   assert.equal(translate("en", "+{n} more", 3), "+3 more");
   assert.equal(formatNumber("ru", 1234567), "1\u00a0234\u00a0567");

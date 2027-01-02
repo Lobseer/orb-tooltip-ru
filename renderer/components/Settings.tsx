@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import {
-  CLEAR_LOG_HOTKEYS,
   UserConfig,
   ENABLE_PROGRESS,
   GameMode,
@@ -11,7 +10,9 @@ import {
   DEFAULT_MAP_HOTKEY,
 } from "../../models/UserConfig";
 import { setLanguage, useLanguage } from "../state/language";
+import { hotkeyLabel, Hotkeys } from "../../models/hotkeys";
 import { classNames } from "../../utils";
+import HotkeyInput from "./HotkeyInput";
 
 const LANGUAGES: [Language, string][] = [["ru", "Русский"], ["en", "English"]];
 
@@ -29,10 +30,8 @@ interface SettingsProps {
   onEnableAlwaysOnTopChange: (enabled: boolean) => void;
   tarkovTrackerApiToken: string;
   onTarkovTrackerApiTokenChange: (token: string) => void;
-  enableMainWindowToggle: boolean;
-  onEnableMainWindowToggleChange: (enabled: boolean) => void;
-  clearLogHotkey: string;
-  onClearLogHotkeyChange: (key: string) => void;
+  hotkeys: Hotkeys;
+  onHotkeysChange: (hotkeys: Hotkeys) => void;
   gameMode: GameMode;
   onGameModeChange: (mode: GameMode) => void;
   showPerSlotPrice: boolean;
@@ -53,10 +52,8 @@ export default function Settings({
   onEnableAlwaysOnTopChange,
   tarkovTrackerApiToken,
   onTarkovTrackerApiTokenChange,
-  enableMainWindowToggle,
-  onEnableMainWindowToggleChange,
-  clearLogHotkey,
-  onClearLogHotkeyChange,
+  hotkeys,
+  onHotkeysChange,
   gameMode,
   onGameModeChange,
   showPerSlotPrice,
@@ -73,8 +70,6 @@ export default function Settings({
   const [localTarkovTrackerApiToken, setLocalTarkovTrackerApiToken] = useState(
     tarkovTrackerApiToken
   );
-  const [localEnableMainWindowToggle, setLocalEnableMainWindowToggle] =
-    useState(enableMainWindowToggle);
   const [localGameMode, setLocalGameMode] = useState<GameMode>(gameMode);
   const [localShowPerSlotPrice, setLocalShowPerSlotPrice] = useState(showPerSlotPrice);
   // The quest-panel settings are read here rather than relayed through the
@@ -126,10 +121,6 @@ export default function Settings({
   useEffect(() => {
     setLocalTarkovTrackerApiToken(tarkovTrackerApiToken);
   }, [tarkovTrackerApiToken]);
-
-  useEffect(() => {
-    setLocalEnableMainWindowToggle(enableMainWindowToggle);
-  }, [enableMainWindowToggle]);
 
   useEffect(() => {
     setLocalGameMode(gameMode);
@@ -236,29 +227,6 @@ export default function Settings({
         "Failed to save user config or toggle always on top:",
         error
       );
-    }
-  };
-
-  const handleMainWindowToggle = async (enabled: boolean) => {
-    setLocalEnableMainWindowToggle(enabled);
-    onEnableMainWindowToggleChange(enabled);
-
-    // Save to user config and toggle hotkey
-    try {
-      await window.electron.toggleMainWindow(enabled);
-    } catch (error) {
-      console.error("Failed to toggle main window hotkey:", error);
-    }
-  };
-
-  const handleClearLogHotkeyChange = async (key: string) => {
-    onClearLogHotkeyChange(key);
-    try {
-      const config: UserConfig = await window.electron.getUserConfig();
-      config.clearLogHotkey = key;
-      await window.electron.setUserConfig(config);
-    } catch (error) {
-      console.error("Failed to save the clear log hotkey:", error);
     }
   };
 
@@ -472,16 +440,12 @@ export default function Settings({
           <div>
             <h3 className="text-lg font-semibold mb-2">{t("Keyboard Shortcuts")}</h3>
             <div className="space-y-1 text-sm">
-              <div className="flex justify-between">
-                <span className="font-bold">F1</span>
-                <span>{t("Toggle main window visibility")}</span>
-              </div>
-              {clearLogHotkey && (
-                <div className="flex justify-between">
-                  <span className="font-bold">{clearLogHotkey}</span>
-                  <span>{t("Clear Search Log")}</span>
+              {([["toggleWindow", "Show or Hide This Window"], ["clearLog", "Clear Search Log"]] as const).map(([action, title]) => (
+                <div key={action} className="flex justify-between">
+                  <span className="font-bold">{hotkeys[action] ? hotkeyLabel(hotkeys[action]) : t("Off")}</span>
+                  <span>{t(title)}</span>
                 </div>
-              )}
+              ))}
             </div>
           </div>
 
@@ -939,58 +903,20 @@ export default function Settings({
             </>}
 
             <div className="space-y-3">
-              {/* Main Window Toggle (F1) */}
-              <div className="flex items-center justify-between">
-                <div>
-                  <label
-                    htmlFor="mainwindow-toggle"
-                    className="text-sm font-medium cursor-pointer"
-                  >
-                    {t("Main Window Toggle (F1)")}
-                  </label>
-                  <p className="text-xs text-surface-400">
-                    {t("Toggle main window visibility")}
-                  </p>
-                </div>
-                <button
-                  id="mainwindow-toggle"
-                  onClick={() => handleMainWindowToggle(!localEnableMainWindowToggle)}
-                  className={`relative inline-flex h-5 w-10 min-w-10 items-center rounded-full transition-colors ${
-                    localEnableMainWindowToggle ? "bg-accent-500" : "bg-surface-600"
-                  }`}
-                  role="switch"
-                  aria-checked={localEnableMainWindowToggle}
-                >
-                  <span
-                    className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
-                      localEnableMainWindowToggle ? "translate-x-[22px]" : "translate-x-1"
-                    }`}
-                  />
-                </button>
-              </div>
-
-              {/* Clear Search Log hotkey */}
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <label htmlFor="clearlog-hotkey" className="text-sm font-medium">
-                    {t("Clear Search Log")}
-                  </label>
-                  <p className="text-xs text-surface-400">
-                    {t("This key works while the app window is open")}
-                  </p>
-                </div>
-                <select
-                  id="clearlog-hotkey"
-                  value={clearLogHotkey}
-                  onChange={(e) => handleClearLogHotkeyChange(e.target.value)}
-                  className="shrink-0 px-2 py-1 text-xs font-medium rounded-md border border-surface-600 bg-surface-700 text-surface-200 hover:bg-surface-600 transition-colors"
-                >
-                  <option value="">{t("Off")}</option>
-                  {CLEAR_LOG_HOTKEYS.map((key) => (
-                    <option key={key} value={key}>{key}</option>
-                  ))}
-                </select>
-              </div>
+              <HotkeyInput
+                action="toggleWindow"
+                title={t("Show or Hide This Window")}
+                description={t("Works from inside the game")}
+                hotkeys={hotkeys}
+                onChange={onHotkeysChange}
+              />
+              <HotkeyInput
+                action="clearLog"
+                title={t("Clear Search Log")}
+                description={t("This key works while the app window is open")}
+                hotkeys={hotkeys}
+                onChange={onHotkeysChange}
+              />
 
               {/* Screen Calibration */}
               <div className="flex items-center justify-between gap-3">

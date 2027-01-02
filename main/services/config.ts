@@ -13,6 +13,7 @@ const REMOVED_SETTINGS = [
   "enableDeleteLastItem",
   "enableIncrementLastItem",
   "enableScreenCalibration",
+  "enableMainWindowToggle",
 ];
 
 export function getUserConfigData(): UserConfig {
@@ -26,6 +27,10 @@ export function getUserConfigData(): UserConfig {
     encoding: "utf-8",
   });
   const userConfig: UserConfig = JSON.parse(fileData);
+  // F1 used to have a switch instead of a key of its own
+  if ((userConfig as Record<string, unknown>).enableMainWindowToggle === false) {
+    userConfig.hotkeys = { toggleWindow: "", ...userConfig.hotkeys };
+  }
   // Settings that no longer exist, an API key among them: gone from the file
   // the next time it is saved
   for (const key of REMOVED_SETTINGS) delete (userConfig as Record<string, unknown>)[key];
@@ -76,8 +81,6 @@ function createUserConfigFile(userDataPath: string): void {
     isFrameless: false,
     enableAlwaysOnTop: false,
     tarkovTrackerApiToken: "",
-    enableMainWindowToggle: true,
-    clearLogHotkey: "F4",
     usePveMode: false,
     gameMode: "regular",
     showPerSlotPrice: true,

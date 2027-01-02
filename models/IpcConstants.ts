@@ -22,7 +22,8 @@ export default class IpcConstants {
   static GetAllItems = "get-all-items";
   static ValidateTarkovTrackerToken = "validate-tarkovtracker-token";
   static RefetchItems = "refetch-items";
-  static ToggleMainWindow = "toggle-main-window";
+  static SetHotkey = "set-hotkey";
+  static PauseHotkeys = "pause-hotkeys";
   static TooltipConfigChanged = "tooltip-config-changed";
   static TooltipSize = "tooltip-size";
   static QuestPanelData = "quest-panel-data";

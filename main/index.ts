@@ -14,6 +14,8 @@ import { appIconPath, openMainWindow } from "./services/windows";
 import { pageUrl } from "./services/pages";
 import AppTray from "./services/tray";
 import ScreenCalibration from "./services/calibration";
+import GlobalHotkeys from "./services/hotkeys";
+import { HotkeyAction } from "../models/hotkeys";
 import Items from "../models/Items";
 import TooltipWindow from "../models/TooltipWindow";
 import OCRProcess from "../models/OCRProcess";
@@ -28,7 +30,6 @@ import {
   UserConfig,
   ENABLE_PROGRESS,
   getGameMode,
-  getClearLogHotkey,
   getLanguage,
   DEFAULT_QUEST_PANEL_HOTKEY,
   DEFAULT_QUEST_SCAN_HOTKEY,
@@ -46,35 +47,20 @@ import koffi from "koffi";
 let mainWindow: BrowserWindow;
 let appTray: AppTray | null = null;
 
-// F1 shows or hides the app from inside the game, unless turned off in Settings
-function setMainWindowHotkey(enabled: boolean) {
-  globalShortcut.unregister("F1");
-  if (!enabled) return;
-  globalShortcut.register("F1", () => {
+const GetAsyncKeyState = koffi.load("user32.dll").func("short GetAsyncKeyState(int vKey)");
+const isKeyDown = (key: number) => (GetAsyncKeyState(key) & 0x8000) !== 0;
+
+const hotkeys = new GlobalHotkeys(() => mainWindow, {
+  toggleWindow: () => {
     if (mainWindow.isVisible()) mainWindow.hide();
     else appTray?.showWindow();
-  });
-}
+  },
+  clearLog: () => mainWindow.webContents.send(IpcConstants.ClearLog),
+}, isKeyDown);
 
-// Clears the search log. Left to the game while the window is hidden, as the
-// log is then neither seen nor filled
-let clearLogHotkey = "";
-function updateClearLogHotkey() {
-  if (clearLogHotkey) globalShortcut.unregister(clearLogHotkey);
-  clearLogHotkey = mainWindow.isVisible() ? getClearLogHotkey(getUserConfigData()) : "";
-  if (!clearLogHotkey) return;
-  const clear = () => mainWindow.webContents.send(IpcConstants.ClearLog);
-  if (!globalShortcut.register(clearLogHotkey, clear)) {
-    log.warn(`${clearLogHotkey} is taken by another program and will not clear the log`);
-    clearLogHotkey = "";
-  }
-}
-
-function watchMainWindow(win: BrowserWindow) {
-  win.on("show", updateClearLogHotkey);
-  win.on("hide", updateClearLogHotkey);
-  updateClearLogHotkey();
-}
+// In Frameless Mode Chromium fades the window in each time it is shown, but
+// draws it in full for one frame first, which shows as a blink
+app.commandLine.appendSwitch("wm-window-animations-disabled");
 
 try {
   let items: Items;
@@ -335,7 +321,7 @@ try {
 
     appTray = new AppTray(() => mainWindow, appIconPath(), getLanguage(userConfig));
     appTray.attach(mainWindow);
-    watchMainWindow(mainWindow);
+    hotkeys.watch(mainWindow);
 
     // openMainWindow resolves after the page has loaded, so waiting for
     // ready-to-show here would usually miss the event - apply directly
@@ -1071,7 +1057,6 @@ try {
     };
     startItemsFetch();
 
-    setMainWindowHotkey(getUserConfigData().enableMainWindowToggle !== false);
     if (isDev()) globalShortcut.register("F12", () => mainWindow.webContents.openDevTools());
 
     // The quest panel asks for mouse input only while the cursor hovers it
@@ -1125,7 +1110,6 @@ try {
     // the panel should work there like anywhere else. Windows knows which of
     // the two it is, so ask it rather than reading anything into the raid.
     const overlayUser32 = koffi.load("user32.dll");
-    const GetAsyncKeyState = overlayUser32.func("short GetAsyncKeyState(int vKey)");
     // Nameless on purpose: koffi's type names are global to the process and
     // the OCR helper has already claimed POINT
     const CURSORINFO = koffi.struct({
@@ -1157,7 +1141,7 @@ try {
       );
       if (overlays.length === 0) return;
       const cursor = screen.getCursorScreenPoint();
-      const buttonDown = (GetAsyncKeyState(0x01) & 0x8000) !== 0;
+      const buttonDown = isKeyDown(0x01);
       // Aiming down a sight, not sitting in the inventory
       const gameHasTheMouse = !!gameLog?.state.inRaid && !cursorOnScreen();
       for (const w of overlays) {
@@ -1289,7 +1273,6 @@ try {
         const previous = getUserConfigData();
         setUserConfigData(userConfig);
         appTray?.setLanguage(getLanguage(userConfig));
-        updateClearLogHotkey();
         const tokenChanged = ENABLE_PROGRESS && (
           (userConfig.tarkovTrackerApiToken ?? "") !== (previous.tarkovTrackerApiToken ?? ""));
         if (ENABLE_PROGRESS && (tokenChanged || (userConfig.syncToTracker !== false) !== (previous.syncToTracker !== false))) {
@@ -1367,6 +1350,7 @@ try {
         const next = await openMainWindow();
         mainWindow = next;
         appTray.attach(next);
+        hotkeys.watch(next);
         ocr?.setPriceListWindow(next);
         if (items?.itemsAreLoaded()) next.webContents.send(IpcConstants.ItemsDatabaseReady);
         if (tooltipWindow) next.webContents.send(IpcConstants.TooltipsReady);
@@ -1394,19 +1378,8 @@ try {
       }
     );
 
-    // IPC handler to toggle the F1 hotkey
-    ipcMain.handle(
-      IpcConstants.ToggleMainWindow,
-      async (_event, enabled: boolean) => {
-        setMainWindowHotkey(enabled);
-
-        const userConfig: UserConfig = getUserConfigData();
-        userConfig.enableMainWindowToggle = enabled;
-        setUserConfigData(userConfig);
-
-        return true;
-      }
-    );
+    ipcMain.handle(IpcConstants.SetHotkey, (_event, action: HotkeyAction, key: string) => hotkeys.set(action, key));
+    ipcMain.on(IpcConstants.PauseHotkeys, (_event, paused: boolean) => hotkeys.pause(paused));
 
     // log.info("MEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEOW");
     // ipcMain.on(IpcConstants.EnableTooltips, async (event, ...args) => {

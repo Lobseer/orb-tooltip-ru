@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer } from "electron";
 import IpcConstants from "../../models/IpcConstants";
 import { UserConfig } from "../../models/UserConfig";
+import type { HotkeyAction } from "../../models/hotkeys";
 import type { TrackerValidationResult } from "../../models/TaskData";
 
 declare global {
@@ -18,7 +19,8 @@ declare global {
         token: string
       ) => Promise<TrackerValidationResult>;
       refetchItems: () => Promise<boolean>;
-      toggleMainWindow: (enabled: boolean) => Promise<boolean>;
+      setHotkey: (action: HotkeyAction, key: string) => Promise<boolean>;
+      pauseHotkeys: (paused: boolean) => void;
       // Exposed by the tooltip window's preload only (see ./tooltip.ts)
       onConfigChanged: (callback: (config: UserConfig) => void) => void;
       reportTooltipSize: (size: { width: number; height: number }) => void;
@@ -84,7 +86,10 @@ contextBridge.exposeInMainWorld("electron", {
   refetchItems: () => {
     return ipcRenderer.invoke(IpcConstants.RefetchItems);
   },
-  toggleMainWindow: (enabled: boolean) => {
-    return ipcRenderer.invoke(IpcConstants.ToggleMainWindow, enabled);
+  setHotkey: (action: HotkeyAction, key: string) => {
+    return ipcRenderer.invoke(IpcConstants.SetHotkey, action, key);
+  },
+  pauseHotkeys: (paused: boolean) => {
+    ipcRenderer.send(IpcConstants.PauseHotkeys, paused);
   },
 });

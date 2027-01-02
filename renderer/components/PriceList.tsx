@@ -29,10 +29,10 @@ import {
   GameMode,
   GAME_MODE_LABELS,
   getGameMode,
-  getClearLogHotkey,
   getLanguage,
 } from "../../models/UserConfig";
 import { formatNumber, itemShortName, traderName } from "../../models/i18n";
+import { getHotkeys, hotkeyLabel } from "../../models/hotkeys";
 import { setLanguage, useLanguage } from "../state/language";
 
 export default function PriceList() {
@@ -63,8 +63,7 @@ export default function PriceList() {
   const [isFrameless, setIsFrameless] = useState(false);
   const [enableAlwaysOnTop, setEnableAlwaysOnTop] = useState(false);
   const [tarkovTrackerApiToken, setTarkovTrackerApiToken] = useState("");
-  const [enableMainWindowToggle, setEnableMainWindowToggle] = useState(true);
-  const [clearLogHotkey, setClearLogHotkey] = useState("");
+  const [hotkeys, setHotkeys] = useState(() => getHotkeys(null));
   const [gameMode, setGameMode] = useState<GameMode>("regular");
   const [showPerSlotPrice, setShowPerSlotPrice] = useState(true);
 
@@ -115,8 +114,7 @@ export default function PriceList() {
         setIsFrameless(config.isFrameless ?? false);
         setEnableAlwaysOnTop(config.enableAlwaysOnTop ?? false);
         setTarkovTrackerApiToken(config.tarkovTrackerApiToken ?? "");
-        setEnableMainWindowToggle(config.enableMainWindowToggle ?? true);
-        setClearLogHotkey(getClearLogHotkey(config));
+        setHotkeys(getHotkeys(config));
         setGameMode(getGameMode(config));
         setShowPerSlotPrice(config.showPerSlotPrice ?? true);
         // Apply volume to audio element - use setTimeout to defer until refs are ready
@@ -352,10 +350,8 @@ export default function PriceList() {
             onEnableAlwaysOnTopChange={setEnableAlwaysOnTop}
             tarkovTrackerApiToken={tarkovTrackerApiToken}
             onTarkovTrackerApiTokenChange={setTarkovTrackerApiToken}
-            enableMainWindowToggle={enableMainWindowToggle}
-            onEnableMainWindowToggleChange={setEnableMainWindowToggle}
-            clearLogHotkey={clearLogHotkey}
-            onClearLogHotkeyChange={setClearLogHotkey}
+            hotkeys={hotkeys}
+            onHotkeysChange={setHotkeys}
             gameMode={gameMode}
             onGameModeChange={setGameMode}
             showPerSlotPrice={showPerSlotPrice}
@@ -406,9 +402,9 @@ export default function PriceList() {
               className="ml-2 px-2 py-0.5 rounded text-[11px] normal-case tracking-normal font-medium text-surface-300 hover:text-white bg-surface-700/60 hover:bg-surface-600/80 transition-colors"
             >
               {t("Clear")}
-              {clearLogHotkey && (
+              {hotkeys.clearLog && (
                 <kbd className="ml-1.5 px-1 rounded border border-surface-600 font-['Bender'] text-[10px] text-surface-400">
-                  {clearLogHotkey}
+                  {hotkeyLabel(hotkeys.clearLog)}
                 </kbd>
               )}
             </button>

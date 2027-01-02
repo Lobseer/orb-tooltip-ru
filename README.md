@@ -62,7 +62,7 @@ The main window collects every item you hover, with the total flea market and tr
 
 Close or minimize the window and the app stays in the tray while the tooltips keep working. Click the icon to bring the window back. Right-click it for Settings and Exit.
 
-**F1** shows and hides the window from inside the game. You can turn it off in the settings.
+**F1** shows and hides the window from inside the game. You can change it or turn it off in the settings.
 
 ### Where prices come from
 
